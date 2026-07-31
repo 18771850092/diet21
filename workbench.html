@@ -85,17 +85,19 @@ body {
 }
 @media (max-width: 768px) {
   .sidebar {
-    width: 110px;
-    min-width: 110px;
-    padding: 12px 8px;
-    gap: 4px;
+    width: 100vw;
+    height: 60px;
+    min-height: 60px;
+    flex-direction: row;
+    justify-content: space-around;
+    bottom: 0; top: auto; left: 0;
+    padding: 4px 0;
   }
-  .sidebar .logo { font-size: 24px; }
-  .sidebar .logo div { font-size: 11px; }
-  .nav-item { padding: 10px 8px; gap: 6px; }
+  .sidebar .logo { display:none; }
+  .nav-item { width: auto; flex:1; padding: 6px 2px; flex-direction: column; gap: 2px; }
   .nav-item .emoji { font-size: 20px; }
-  .nav-item .label { font-size: 12px; }
-  .main { margin-left: 110px; padding: 10px; }
+  .nav-item .label { font-size: 10px; }
+  .main { margin-left: 0; margin-bottom: 60px; padding: 12px; }
 }
 
 /* ====== Card ====== */
