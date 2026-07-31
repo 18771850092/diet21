@@ -207,6 +207,7 @@ textarea { resize: vertical; min-height: 60px; }
   cursor: pointer;
   transition: all .2s;
   border: 2px solid transparent;
+  position: relative;
 }
 .checkin-card:hover { border-color: var(--pink-200); }
 .checkin-card.done { background: var(--pink-100); border-color: var(--pink-400); }
@@ -1031,7 +1032,7 @@ tr:hover { background: var(--pink-50); }
         <div class="card-subtitle" style="margin-top:12px;">🍽️ 饮食打卡</div>
         <div id="dietMealCheck"></div>
 
-        <div class="card-subtitle" style="margin-top:12px;">🏃 运动打卡</div>
+        <div class="card-subtitle" style="margin-top:12px;">🏃 运动打卡 <span style="font-size:12px;color:var(--pink-500);margin-left:8px;">今日消耗: <span id="dietCalSummary" style="font-weight:700;">0</span> kcal</span></div>
         <div id="dietExerciseCheck"></div>
 
         <div class="form-row" style="margin-top:12px;">
@@ -1105,6 +1106,48 @@ tr:hover { background: var(--pink-50); }
   </main>
 </div>
 
+<!-- Custom Exercise Modal -->
+<div class="overlay" id="customExOverlay" onclick="if(event.target===this)closeCustomExModal()">
+  <div class="modal" style="width:380px;">
+    <h3>🏃 添加自定义运动</h3>
+    <div class="form-group">
+      <label>运动名称</label>
+      <input type="text" id="customExName" placeholder="如:跑步、瑜伽、游泳...">
+    </div>
+    <div class="form-row">
+      <div class="form-group" style="flex:1;">
+        <label>时长(分钟)</label>
+        <input type="number" id="customExMinutes" min="0" placeholder="0">
+      </div>
+      <div class="form-group" style="flex:1;">
+        <label>消耗卡路里</label>
+        <input type="number" id="customExCal" min="0" placeholder="0">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>运动类型</label>
+      <select id="customExIcon">
+        <option value="🏃">🏃 跑步</option>
+        <option value="🧘">🧘 瑜伽</option>
+        <option value="🏊">🏊 游泳</option>
+        <option value="🤸">🤸 健身操</option>
+        <option value="🚶">🚶 散步</option>
+        <option value="⚽">⚽ 球类</option>
+        <option value="🏋️">🏋️ 力量训练</option>
+        <option value="🚴‍♀️">🚴‍♀️ 骑行</option>
+        <option value="🤾">🤾 其他</option>
+      </select>
+    </div>
+    <div class="form-group" style="font-size:11px;color:var(--text-light);background:var(--pink-50);padding:8px;border-radius:8px;">
+      💡 卡路里参考: 跑步约10kcal/分钟，跳绳约13kcal/分钟，瑜伽约4kcal/分钟，游泳约8kcal/分钟
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button class="btn btn-outline" style="flex:1;" onclick="closeCustomExModal()">取消</button>
+      <button class="btn" style="flex:1;" onclick="addCustomEx()">添加</button>
+    </div>
+  </div>
+</div>
+
 <!-- Overlay for modals -->
 <div class="overlay" id="overlay" onclick="if(event.target===this)closeOverlay()">
   <div class="modal" id="modalContent"></div>
@@ -1115,7 +1158,7 @@ tr:hover { background: var(--pink-50); }
 
 <script>
 // ====== Diet Plan Data (from /tmp/diet_data.txt) ======
-const PLAN={1:{phase:1,phaseName:'🌸 第一阶段·液断',phaseClass:'phase-1',title:'Day 1 · 启动日',icon:'🍵',meals:[{icon:'🍵',label:'🌅 早餐',content:'椰子水 / 美式咖啡'},{icon:'🥛',label:'☀️ 午餐',content:'脱脂牛奶 / 无糖酸奶'},{icon:'🫖',label:'🌙 晚餐',content:'东方树叶 / 茉莉花茶'}],checks:[{id:'water',icon:'💧',text:'饮水 2500ml+'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},2:{phase:1,phaseName:'🌸 第一阶段·液断',phaseClass:'phase-1',title:'Day 2 · 排毒日',icon:'🍵',meals:[{icon:'🍵',label:'🌅 早餐',content:'椰子水 / 美式咖啡'},{icon:'🥛',label:'☀️ 午餐',content:'脱脂牛奶 / 无糖酸奶'},{icon:'🫖',label:'🌙 晚餐',content:'东方树叶 / 茉莉花茶'}],checks:[{id:'water',icon:'💧',text:'饮水 2500ml+'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min（3组×10min）'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},3:{phase:1,phaseName:'🌸 第一阶段·液断',phaseClass:'phase-1',title:'Day 3 · 阶段收官',icon:'🍵',meals:[{icon:'🍵',label:'🌅 早餐',content:'椰子水 / 美式咖啡'},{icon:'🥛',label:'☀️ 午餐',content:'脱脂牛奶 / 无糖酸奶'},{icon:'🫖',label:'🌙 晚餐',content:'东方树叶 / 茉莉花茶'}],checks:[{id:'water',icon:'💧',text:'饮水 2500ml+'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'swan2',icon:'🦢',text:'睡前天鹅颈拉伸 10min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},4:{phase:2,phaseName:'🌿 第二阶段·轻断食',phaseClass:'phase-2',title:'Day 4 · 玉米日',icon:'🌽',meals:[{icon:'🌽',label:'🌞 全天',content:'3 根水果玉米（可换馒头/荞麦面/红薯）'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},5:{phase:2,phaseName:'🌿 第二阶段·轻断食',phaseClass:'phase-2',title:'Day 5 · 水果日',icon:'🍎',meals:[{icon:'🍎',label:'🌞 全天',content:'3 个苹果（可换圣女果/柚子/香蕉/黄瓜）'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},6:{phase:2,phaseName:'🌿 第二阶段·轻断食',phaseClass:'phase-2',title:'Day 6 · 蛋白日',icon:'🥚',meals:[{icon:'🥚',label:'🌞 全天',content:'5 个鸡蛋（或 2蛋+无糖豆浆）'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'swan2',icon:'🦢',text:'睡前天鹅颈拉伸 10min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},7:{phase:2,phaseName:'🌿 第二阶段·轻断食',phaseClass:'phase-2',title:'Day 7 · 蛋白日',icon:'🦐',meals:[{icon:'🦐',label:'🌞 全天',content:'水煮虾每餐10只（可换鸡胸/牛/鱼）'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},8:{phase:2,phaseName:'🌿 第二阶段·轻断食',phaseClass:'phase-2',title:'Day 8 · 蔬菜日',icon:'🥦',meals:[{icon:'🥦',label:'🌞 全天',content:'200g 西兰花（可换黄瓜/菠菜/番茄）'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'swan2',icon:'🦢',text:'睡前天鹅颈拉伸 10min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},9:{phase:3,phaseName:'🧡 第三阶段·三日轻断',phaseClass:'phase-3',title:'Day 9 · 黄瓜鸡蛋版',icon:'🥒',meals:[{icon:'🥚',label:'🌅 早餐',content:'1 根黄瓜 + 1 枚鸡蛋'},{icon:'🥚',label:'☀️ 午餐',content:'1 根黄瓜 + 2 枚鸡蛋'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},10:{phase:3,phaseName:'🧡 第三阶段·三日轻断',phaseClass:'phase-3',title:'Day 10 · 香蕉鸡蛋版',icon:'🍌',meals:[{icon:'🥚',label:'🌅 早餐',content:'1 根香蕉 + 1 枚鸡蛋'},{icon:'🥚',label:'☀️ 午餐',content:'1 根香蕉 + 2 枚鸡蛋'},{icon:'🍌',label:'🌙 晚餐',content:'1 根香蕉'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'swan2',icon:'🦢',text:'睡前天鹅颈拉伸 10min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},11:{phase:3,phaseName:'🧡 第三阶段·三日轻断',phaseClass:'phase-3',title:'Day 11 · 黄瓜鸡蛋版',icon:'🥒',meals:[{icon:'🥚',label:'🌅 早餐',content:'1 根黄瓜 + 1 枚鸡蛋'},{icon:'🥚',label:'☀️ 午餐',content:'1 根黄瓜 + 2 枚鸡蛋'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},12:{phase:4,phaseName:'💝 第四阶段·冲刺巩固',phaseClass:'phase-4',title:'Day 12 · 轻碳日',icon:'🌽',meals:[{icon:'🥚',label:'🌅 早餐',content:'2 枚鸡蛋'},{icon:'🌽',label:'☀️ 午餐',content:'1 根水果玉米'},{icon:'🍌',label:'🌙 晚餐',content:'1 根香蕉'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'swan2',icon:'🦢',text:'睡前天鹅颈拉伸 10min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},13:{phase:4,phaseName:'💝 第四阶段·冲刺巩固',phaseClass:'phase-4',title:'Day 13 · 轻碳日',icon:'🌽',meals:[{icon:'🥚',label:'🌅 早餐',content:'2 枚鸡蛋'},{icon:'🌽',label:'☀️ 午餐',content:'1 根水果玉米'},{icon:'🍌',label:'🌙 晚餐',content:'1 根香蕉'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},14:{phase:4,phaseName:'💝 第四阶段·冲刺巩固',phaseClass:'phase-4',title:'Day 14 · 均衡日',icon:'🥛',meals:[{icon:'🥛',label:'🌅 早餐',content:'无糖豆浆/脱脂奶 + 1 枚鸡蛋'},{icon:'🌽',label:'☀️ 午餐',content:'1 根玉米 + 1 个红薯'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},15:{phase:4,phaseName:'💝 第四阶段·冲刺巩固',phaseClass:'phase-4',title:'Day 15 · 均衡日',icon:'🥛',meals:[{icon:'🥛',label:'🌅 早餐',content:'无糖豆浆/脱脂奶 + 1 枚鸡蛋'},{icon:'🌽',label:'☀️ 午餐',content:'1 根玉米 + 1 个红薯'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},16:{phase:4,phaseName:'💝 第四阶段·冲刺巩固',phaseClass:'phase-4',title:'Day 16 · 均衡日',icon:'🥛',meals:[{icon:'🥛',label:'🌅 早餐',content:'无糖豆浆/脱脂奶 + 1 枚鸡蛋'},{icon:'🌽',label:'☀️ 午餐',content:'1 根玉米 + 1 个红薯'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'swan2',icon:'🦢',text:'睡前天鹅颈拉伸 10min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},17:{phase:4,phaseName:'💝 第四阶段·冲刺巩固',phaseClass:'phase-4',title:'Day 17 · 复食过渡',icon:'🥬',meals:[{icon:'🥚',label:'🌅 早餐',content:'无糖豆浆 + 1 枚鸡蛋'},{icon:'🥬',label:'☀️ 午餐',content:'清炒时蔬（少油少盐）'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},18:{phase:4,phaseName:'💝 第四阶段·冲刺巩固',phaseClass:'phase-4',title:'Day 18 · 复食过渡',icon:'🥬',meals:[{icon:'🥚',label:'🌅 早餐',content:'无糖豆浆 + 1 枚鸡蛋'},{icon:'🥬',label:'☀️ 午餐',content:'清炒时蔬（少油少盐）'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'swan2',icon:'🦢',text:'睡前天鹅颈拉伸 10min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},19:{phase:4,phaseName:'💝 第四阶段·冲刺巩固',phaseClass:'phase-4',title:'Day 19 · 复食过渡',icon:'🥬',meals:[{icon:'🥚',label:'🌅 早餐',content:'无糖豆浆 + 1 枚鸡蛋'},{icon:'🥬',label:'☀️ 午餐',content:'清炒时蔬（少油少盐）'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},20:{phase:4,phaseName:'💝 第四阶段·冲刺巩固',phaseClass:'phase-4',title:'Day 20 · 复食过渡',icon:'🥬',meals:[{icon:'🥚',label:'🌅 早餐',content:'无糖豆浆 + 1 枚鸡蛋'},{icon:'🥬',label:'☀️ 午餐',content:'清炒时蔬（少油少盐）'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'swan2',icon:'🦢',text:'睡前天鹅颈拉伸 10min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},21:{phase:4,phaseName:'🎉 第四阶段·完结撒花',phaseClass:'phase-4',title:'Day 21 · 完结撒花 🎉',icon:'🎉',meals:[{icon:'🥚',label:'🌅 早餐',content:'无糖豆浆 + 1 枚鸡蛋'},{icon:'🥬',label:'☀️ 午餐',content:'清炒时蔬（少油少盐）'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'photo',icon:'📸',text:'拍对比照 / 记录三围'}]}};const DAY_EMOJI={1:'🍵',2:'🍵',3:'🍵',4:'🌽',5:'🍎',6:'🥚',7:'🦐',8:'🥦',9:'🥒',10:'🍌',11:'🥒',12:'🌽',13:'🌽',14:'🥛',15:'🥛',16:'🥛',17:'🥬',18:'🥬',19:'🥬',20:'🥬',21:'🎉'};
+const PLAN={"1":{"phase":1,"phaseName":"🌸 第一阶段·液断","phaseClass":"phase-1","title":"Day 1 · 启动日","icon":"🍵","meals":[{"icon":"🍵","label":"🌅 早餐","content":"椰子水 / 美式咖啡"},{"icon":"🥛","label":"☀️ 午餐","content":"脱脂牛奶 / 无糖酸奶"},{"icon":"🫖","label":"🌙 晚餐","content":"东方树叶 / 茉莉花茶"}],"checks":[{"id":"water","icon":"💧","text":"饮水 2500ml+","cal":0},{"id":"swan1","icon":"🦢","text":"天鹅颈操 15min","cal":45},{"id":"bike","icon":"🚴‍♀️","text":"室内单车 60min","cal":500},{"id":"sleep","icon":"😴","text":"22:30前入睡","cal":0}]},"2":{"phase":1,"phaseName":"🌸 第一阶段·液断","phaseClass":"phase-1","title":"Day 2 · 排毒日","icon":"🍵","meals":[{"icon":"🍵","label":"🌅 早餐","content":"椰子水 / 美式咖啡"},{"icon":"🥛","label":"☀️ 午餐","content":"脱脂牛奶 / 无糖酸奶"},{"icon":"🫖","label":"🌙 晚餐","content":"东方树叶 / 茉莉花茶"}],"checks":[{"id":"water","icon":"💧","text":"饮水 2500ml+","cal":0},{"id":"swan1","icon":"🦢","text":"天鹅颈操 15min","cal":45},{"id":"rope","icon":"🦘","text":"跳绳 30min（3组×10min）","cal":300},{"id":"bike","icon":"🚴‍♀️","text":"室内单车 60min","cal":500},{"id":"sleep","icon":"😴","text":"22:30前入睡","cal":0}]},"3":{"phase":1,"phaseName":"🌸 第一阶段·液断","phaseClass":"phase-1","title":"Day 3 · 阶段收官","icon":"🍵","meals":[{"icon":"🍵","label":"🌅 早餐","content":"椰子水 / 美式咖啡"},{"icon":"🥛","label":"☀️ 午餐","content":"脱脂牛奶 / 无糖酸奶"},{"icon":"🫖","label":"🌙 晚餐","content":"东方树叶 / 茉莉花茶"}],"checks":[{"id":"water","icon":"💧","text":"饮水 2500ml+","cal":0},{"id":"swan1","icon":"🦢","text":"天鹅颈操 15min","cal":45},{"id":"bike","icon":"🚴‍♀️","text":"室内单车 60min","cal":500},{"id":"swan2","icon":"🦢","text":"睡前天鹅颈拉伸 10min","cal":30},{"id":"sleep","icon":"😴","text":"22:30前入睡","cal":0}]},"4":{"phase":2,"phaseName":"🌿 第二阶段·轻断食","phaseClass":"phase-2","title":"Day 4 · 玉米日","icon":"🌽","meals":[{"icon":"🌽","label":"🌞 全天","content":"3 根水果玉米（可换馒头/荞麦面/红薯）"}],"checks":[{"id":"water","icon":"💧","text":"饮水 2500–3000ml","cal":0},{"id":"swan1","icon":"🦢","text":"天鹅颈操 15min","cal":45},{"id":"rope","icon":"🦘","text":"跳绳 30min","cal":300},{"id":"bike","icon":"🚴‍♀️","text":"室内单车 60min","cal":500},{"id":"sleep","icon":"😴","text":"22:30前入睡","cal":0}]},"5":{"phase":2,"phaseName":"🌿 第二阶段·轻断食","phaseClass":"phase-2","title":"Day 5 · 水果日","icon":"🍎","meals":[{"icon":"🍎","label":"🌞 全天","content":"3 个苹果（可换圣女果/柚子/香蕉/黄瓜）"}],"checks":[{"id":"water","icon":"💧","text":"饮水 2500–3000ml","cal":0},{"id":"swan1","icon":"🦢","text":"天鹅颈操 15min","cal":45},{"id":"bike","icon":"🚴‍♀️","text":"室内单车 60min","cal":500},{"id":"rope","icon":"🦘","text":"跳绳 30min","cal":300},{"id":"sleep","icon":"😴","text":"22:30前入睡","cal":0}]},"6":{"phase":2,"phaseName":"🌿 第二阶段·轻断食","phaseClass":"phase-2","title":"Day 6 · 蛋白日","icon":"🥚","meals":[{"icon":"🥚","label":"🌞 全天","content":"5 个鸡蛋（或 2蛋+无糖豆浆）"}],"checks":[{"id":"water","icon":"💧","text":"饮水 2500–3000ml","cal":0},{"id":"swan1","icon":"🦢","text":"天鹅颈操 15min","cal":45},{"id":"bike","icon":"🚴‍♀️","text":"室内单车 60min","cal":500},{"id":"swan2","icon":"🦢","text":"睡前天鹅颈拉伸 10min","cal":30},{"id":"sleep","icon":"😴","text":"22:30前入睡","cal":0}]},"7":{"phase":2,"phaseName":"🌿 第二阶段·轻断食","phaseClass":"phase-2","title":"Day 7 · 蛋白日","icon":"🦐","meals":[{"icon":"🦐","label":"🌞 全天","content":"水煮虾每餐10只（可换鸡胸/牛/鱼）"}],"checks":[{"id":"water","icon":"💧","text":"饮水 2500–3000ml","cal":0},{"id":"swan1","icon":"🦢","text":"天鹅颈操 15min","cal":45},{"id":"rope","icon":"🦘","text":"跳绳 30min","cal":300},{"id":"bike","icon":"🚴‍♀️","text":"室内单车 60min","cal":500},{"id":"sleep","icon":"😴","text":"22:30前入睡","cal":0}]},"8":{"phase":2,"phaseName":"🌿 第二阶段·轻断食","phaseClass":"phase-2","title":"Day 8 · 蔬菜日","icon":"🥦","meals":[{"icon":"🥦","label":"🌞 全天","content":"200g 西兰花（可换黄瓜/菠菜/番茄）"}],"checks":[{"id":"water","icon":"💧","text":"饮水 2500–3000ml","cal":0},{"id":"swan1","icon":"🦢","text":"天鹅颈操 15min","cal":45},{"id":"bike","icon":"🚴‍♀️","text":"室内单车 60min","cal":500},{"id":"swan2","icon":"🦢","text":"睡前天鹅颈拉伸 10min","cal":30},{"id":"sleep","icon":"😴","text":"22:30前入睡","cal":0}]},"9":{"phase":3,"phaseName":"🧡 第三阶段·三日轻断","phaseClass":"phase-3","title":"Day 9 · 黄瓜鸡蛋版","icon":"🥒","meals":[{"icon":"🥚","label":"🌅 早餐","content":"1 根黄瓜 + 1 枚鸡蛋"},{"icon":"🥚","label":"☀️ 午餐","content":"1 根黄瓜 + 2 枚鸡蛋"},{"icon":"🥒","label":"🌙 晚餐","content":"1 根黄瓜"}],"checks":[{"id":"water","icon":"💧","text":"饮水 2500–3000ml","cal":0},{"id":"swan1","icon":"🦢","text":"天鹅颈操 15min","cal":45},{"id":"rope","icon":"🦘","text":"跳绳 30min","cal":300},{"id":"bike","icon":"🚴‍♀️","text":"室内单车 60min","cal":500},{"id":"sleep","icon":"😴","text":"22:30前入睡","cal":0}]},"10":{"phase":3,"phaseName":"🧡 第三阶段·三日轻断","phaseClass":"phase-3","title":"Day 10 · 香蕉鸡蛋版","icon":"🍌","meals":[{"icon":"🥚","label":"🌅 早餐","content":"1 根香蕉 + 1 枚鸡蛋"},{"icon":"🥚","label":"☀️ 午餐","content":"1 根香蕉 + 2 枚鸡蛋"},{"icon":"🍌","label":"🌙 晚餐","content":"1 根香蕉"}],"checks":[{"id":"water","icon":"💧","text":"饮水 2500–3000ml","cal":0},{"id":"swan1","icon":"🦢","text":"天鹅颈操 15min","cal":45},{"id":"bike","icon":"🚴‍♀️","text":"室内单车 60min","cal":500},{"id":"swan2","icon":"🦢","text":"睡前天鹅颈拉伸 10min","cal":30},{"id":"sleep","icon":"😴","text":"22:30前入睡","cal":0}]},"11":{"phase":3,"phaseName":"🧡 第三阶段·三日轻断","phaseClass":"phase-3","title":"Day 11 · 黄瓜鸡蛋版","icon":"🥒","meals":[{"icon":"🥚","label":"🌅 早餐","content":"1 根黄瓜 + 1 枚鸡蛋"},{"icon":"🥚","label":"☀️ 午餐","content":"1 根黄瓜 + 2 枚鸡蛋"},{"icon":"🥒","label":"🌙 晚餐","content":"1 根黄瓜"}],"checks":[{"id":"water","icon":"💧","text":"饮水 2500–3000ml","cal":0},{"id":"swan1","icon":"🦢","text":"天鹅颈操 15min","cal":45},{"id":"rope","icon":"🦘","text":"跳绳 30min","cal":300},{"id":"bike","icon":"🚴‍♀️","text":"室内单车 60min","cal":500},{"id":"sleep","icon":"😴","text":"22:30前入睡","cal":0}]},"12":{"phase":4,"phaseName":"💝 第四阶段·冲刺巩固","phaseClass":"phase-4","title":"Day 12 · 轻碳日","icon":"🌽","meals":[{"icon":"🥚","label":"🌅 早餐","content":"2 枚鸡蛋"},{"icon":"🌽","label":"☀️ 午餐","content":"1 根水果玉米"},{"icon":"🍌","label":"🌙 晚餐","content":"1 根香蕉"}],"checks":[{"id":"water","icon":"💧","text":"饮水 2500–3000ml","cal":0},{"id":"swan1","icon":"🦢","text":"天鹅颈操 15min","cal":45},{"id":"bike","icon":"🚴‍♀️","text":"室内单车 60min","cal":500},{"id":"swan2","icon":"🦢","text":"睡前天鹅颈拉伸 10min","cal":30},{"id":"sleep","icon":"😴","text":"22:30前入睡","cal":0}]},"13":{"phase":4,"phaseName":"💝 第四阶段·冲刺巩固","phaseClass":"phase-4","title":"Day 13 · 轻碳日","icon":"🌽","meals":[{"icon":"🥚","label":"🌅 早餐","content":"2 枚鸡蛋"},{"icon":"🌽","label":"☀️ 午餐","content":"1 根水果玉米"},{"icon":"🍌","label":"🌙 晚餐","content":"1 根香蕉"}],"checks":[{"id":"water","icon":"💧","text":"饮水 2500–3000ml","cal":0},{"id":"swan1","icon":"🦢","text":"天鹅颈操 15min","cal":45},{"id":"rope","icon":"🦘","text":"跳绳 30min","cal":300},{"id":"bike","icon":"🚴‍♀️","text":"室内单车 60min","cal":500},{"id":"sleep","icon":"😴","text":"22:30前入睡","cal":0}]},"14":{"phase":4,"phaseName":"💝 第四阶段·冲刺巩固","phaseClass":"phase-4","title":"Day 14 · 均衡日","icon":"🥛","meals":[{"icon":"🥛","label":"🌅 早餐","content":"无糖豆浆/脱脂奶 + 1 枚鸡蛋"},{"icon":"🌽","label":"☀️ 午餐","content":"1 根玉米 + 1 个红薯"},{"icon":"🥒","label":"🌙 晚餐","content":"1 根黄瓜"}],"checks":[{"id":"water","icon":"💧","text":"饮水 2500–3000ml","cal":0},{"id":"swan1","icon":"🦢","text":"天鹅颈操 15min","cal":45},{"id":"bike","icon":"🚴‍♀️","text":"室内单车 60min","cal":500},{"id":"sleep","icon":"😴","text":"22:30前入睡","cal":0}]},"15":{"phase":4,"phaseName":"💝 第四阶段·冲刺巩固","phaseClass":"phase-4","title":"Day 15 · 均衡日","icon":"🥛","meals":[{"icon":"🥛","label":"🌅 早餐","content":"无糖豆浆/脱脂奶 + 1 枚鸡蛋"},{"icon":"🌽","label":"☀️ 午餐","content":"1 根玉米 + 1 个红薯"},{"icon":"🥒","label":"🌙 晚餐","content":"1 根黄瓜"}],"checks":[{"id":"water","icon":"💧","text":"饮水 2500–3000ml","cal":0},{"id":"swan1","icon":"🦢","text":"天鹅颈操 15min","cal":45},{"id":"rope","icon":"🦘","text":"跳绳 30min","cal":300},{"id":"bike","icon":"🚴‍♀️","text":"室内单车 60min","cal":500},{"id":"sleep","icon":"😴","text":"22:30前入睡","cal":0}]},"16":{"phase":4,"phaseName":"💝 第四阶段·冲刺巩固","phaseClass":"phase-4","title":"Day 16 · 均衡日","icon":"🥛","meals":[{"icon":"🥛","label":"🌅 早餐","content":"无糖豆浆/脱脂奶 + 1 枚鸡蛋"},{"icon":"🌽","label":"☀️ 午餐","content":"1 根玉米 + 1 个红薯"},{"icon":"🥒","label":"🌙 晚餐","content":"1 根黄瓜"}],"checks":[{"id":"water","icon":"💧","text":"饮水 2500–3000ml","cal":0},{"id":"swan1","icon":"🦢","text":"天鹅颈操 15min","cal":45},{"id":"bike","icon":"🚴‍♀️","text":"室内单车 60min","cal":500},{"id":"swan2","icon":"🦢","text":"睡前天鹅颈拉伸 10min","cal":30},{"id":"sleep","icon":"😴","text":"22:30前入睡","cal":0}]},"17":{"phase":4,"phaseName":"💝 第四阶段·冲刺巩固","phaseClass":"phase-4","title":"Day 17 · 复食过渡","icon":"🥬","meals":[{"icon":"🥚","label":"🌅 早餐","content":"无糖豆浆 + 1 枚鸡蛋"},{"icon":"🥬","label":"☀️ 午餐","content":"清炒时蔬（少油少盐）"},{"icon":"🥒","label":"🌙 晚餐","content":"1 根黄瓜"}],"checks":[{"id":"water","icon":"💧","text":"饮水 2500–3000ml","cal":0},{"id":"swan1","icon":"🦢","text":"天鹅颈操 15min","cal":45},{"id":"rope","icon":"🦘","text":"跳绳 30min","cal":300},{"id":"bike","icon":"🚴‍♀️","text":"室内单车 60min","cal":500},{"id":"sleep","icon":"😴","text":"22:30前入睡","cal":0}]},"18":{"phase":4,"phaseName":"💝 第四阶段·冲刺巩固","phaseClass":"phase-4","title":"Day 18 · 复食过渡","icon":"🥬","meals":[{"icon":"🥚","label":"🌅 早餐","content":"无糖豆浆 + 1 枚鸡蛋"},{"icon":"🥬","label":"☀️ 午餐","content":"清炒时蔬（少油少盐）"},{"icon":"🥒","label":"🌙 晚餐","content":"1 根黄瓜"}],"checks":[{"id":"water","icon":"💧","text":"饮水 2500–3000ml","cal":0},{"id":"swan1","icon":"🦢","text":"天鹅颈操 15min","cal":45},{"id":"bike","icon":"🚴‍♀️","text":"室内单车 60min","cal":500},{"id":"swan2","icon":"🦢","text":"睡前天鹅颈拉伸 10min","cal":30},{"id":"sleep","icon":"😴","text":"22:30前入睡","cal":0}]},"19":{"phase":4,"phaseName":"💝 第四阶段·冲刺巩固","phaseClass":"phase-4","title":"Day 19 · 复食过渡","icon":"🥬","meals":[{"icon":"🥚","label":"🌅 早餐","content":"无糖豆浆 + 1 枚鸡蛋"},{"icon":"🥬","label":"☀️ 午餐","content":"清炒时蔬（少油少盐）"},{"icon":"🥒","label":"🌙 晚餐","content":"1 根黄瓜"}],"checks":[{"id":"water","icon":"💧","text":"饮水 2500–3000ml","cal":0},{"id":"swan1","icon":"🦢","text":"天鹅颈操 15min","cal":45},{"id":"rope","icon":"🦘","text":"跳绳 30min","cal":300},{"id":"bike","icon":"🚴‍♀️","text":"室内单车 60min","cal":500},{"id":"sleep","icon":"😴","text":"22:30前入睡","cal":0}]},"20":{"phase":4,"phaseName":"💝 第四阶段·冲刺巩固","phaseClass":"phase-4","title":"Day 20 · 复食过渡","icon":"🥬","meals":[{"icon":"🥚","label":"🌅 早餐","content":"无糖豆浆 + 1 枚鸡蛋"},{"icon":"🥬","label":"☀️ 午餐","content":"清炒时蔬（少油少盐）"},{"icon":"🥒","label":"🌙 晚餐","content":"1 根黄瓜"}],"checks":[{"id":"water","icon":"💧","text":"饮水 2500–3000ml","cal":0},{"id":"swan1","icon":"🦢","text":"天鹅颈操 15min","cal":45},{"id":"bike","icon":"🚴‍♀️","text":"室内单车 60min","cal":500},{"id":"swan2","icon":"🦢","text":"睡前天鹅颈拉伸 10min","cal":30},{"id":"sleep","icon":"😴","text":"22:30前入睡","cal":0}]},"21":{"phase":4,"phaseName":"🎉 第四阶段·完结撒花","phaseClass":"phase-4","title":"Day 21 · 完结撒花 🎉","icon":"🎉","meals":[{"icon":"🥚","label":"🌅 早餐","content":"无糖豆浆 + 1 枚鸡蛋"},{"icon":"🥬","label":"☀️ 午餐","content":"清炒时蔬（少油少盐）"},{"icon":"🥒","label":"🌙 晚餐","content":"1 根黄瓜"}],"checks":[{"id":"water","icon":"💧","text":"饮水 2500–3000ml","cal":0},{"id":"swan1","icon":"🦢","text":"天鹅颈操 15min","cal":45},{"id":"rope","icon":"🦘","text":"跳绳 30min","cal":300},{"id":"bike","icon":"🚴‍♀️","text":"室内单车 60min","cal":500},{"id":"photo","icon":"📸","text":"拍对比照 / 记录三围","cal":0}]}};const DAY_EMOJI={1:'🍵',2:'🍵',3:'🍵',4:'🌽',5:'🍎',6:'🥚',7:'🦐',8:'🥦',9:'🥒',10:'🍌',11:'🥒',12:'🌽',13:'🌽',14:'🥛',15:'🥛',16:'🥛',17:'🥬',18:'🥬',19:'🥬',20:'🥬',21:'🎉'};
 
 // ====== Motivational Quotes ======
 const QUOTES = [
@@ -2364,11 +2407,32 @@ function renderDietDay() {
   let exHtml = '';
   plan.checks.forEach(c => {
     const checked = exChecks[c.id] ? 'done' : '';
+    const calText = c.cal > 0 ? `<div class="value" style="font-size:13px;color:var(--pink-500);">🔥${c.cal}kcal</div>` : '';
     exHtml += `<div class="checkin-card ${checked}" onclick="toggleDietCheck('${c.id}')">
-      <div class="icon">${c.icon}</div><div class="name">${c.text}</div>
+      <div class="icon">${c.icon}</div><div class="name">${c.text}</div>${calText}
     </div>`;
   });
-  document.getElementById('dietExerciseCheck').innerHTML = `<div class="checkin-grid">${exHtml}</div>`;
+  // Custom exercises
+  const customExs = dietData.customExs || [];
+  customExs.forEach((ce, i) => {
+    const checked = ce.done ? 'done' : '';
+    exHtml += `<div class="checkin-card ${checked}" onclick="toggleDietCustomEx(${i})">
+      <div class="icon">${ce.icon||'🏃'}</div><div class="name">${ce.name}</div>
+      <div class="value" style="font-size:13px;color:var(--pink-500);">🔥${ce.cal}kcal</div>
+      <button class="delete-btn" style="position:absolute;top:2px;right:4px;font-size:12px;" onclick="event.stopPropagation();deleteDietCustomEx(${i})">✕</button>
+    </div>`;
+  });
+  // Add custom button
+  exHtml += `<div class="checkin-card" style="border:2px dashed var(--pink-300);cursor:pointer;" onclick="showCustomExModal()">
+    <div class="icon">➕</div><div class="name">自定义运动</div>
+  </div>`;
+  document.getElementById('dietExerciseCheck').innerHTML = `<div class="checkin-grid" style="position:relative;">${exHtml}</div>`;
+  // Calorie summary
+  let totalCal = 0;
+  plan.checks.forEach(c => { if (exChecks[c.id]) totalCal += (c.cal||0); });
+  customExs.forEach(ce => { if (ce.done) totalCal += (ce.cal||0); });
+  const calSummary = document.getElementById('dietCalSummary');
+  if (calSummary) calSummary.textContent = totalCal;
 
   // Wake time & weight
   document.getElementById('dietWakeTime').value = dietData.wakeTime || '';
@@ -2411,6 +2475,56 @@ function toggleDietCheck(id) {
   showToast(dietData.checks[id] ? '已打卡 ✅' : '已取消');
 }
 
+// Custom Exercise
+function showCustomExModal() {
+  document.getElementById('customExName').value = '';
+  document.getElementById('customExMinutes').value = '';
+  document.getElementById('customExCal').value = '';
+  document.getElementById('customExIcon').value = '🏃';
+  document.getElementById('customExOverlay').classList.add('show');
+}
+
+function closeCustomExModal() {
+  document.getElementById('customExOverlay').classList.remove('show');
+}
+
+function addCustomEx() {
+  const name = document.getElementById('customExName').value.trim();
+  const minutes = parseInt(document.getElementById('customExMinutes').value) || 0;
+  const cal = parseInt(document.getElementById('customExCal').value) || 0;
+  const icon = document.getElementById('customExIcon').value;
+  if (!name) { showToast('请输入运动名称'); return; }
+  const dietData = lsGet('diet_day' + currentDietDay, {});
+  if (!dietData.customExs) dietData.customExs = [];
+  dietData.customExs.push({name, minutes, cal, icon, done: false});
+  lsSet('diet_day' + currentDietDay, dietData);
+  closeCustomExModal();
+  renderDietDay();
+  renderDietStats();
+  showToast('已添加运动 ✅');
+}
+
+function toggleDietCustomEx(i) {
+  const dietData = lsGet('diet_day' + currentDietDay, {});
+  if (!dietData.customExs) return;
+  dietData.customExs[i].done = !dietData.customExs[i].done;
+  lsSet('diet_day' + currentDietDay, dietData);
+  renderDietDay();
+  renderDietStats();
+  animatePop(event.target.closest('.checkin-card'));
+  showToast(dietData.customExs[i].done ? '已打卡 ✅' : '已取消');
+}
+
+function deleteDietCustomEx(i) {
+  const dietData = lsGet('diet_day' + currentDietDay, {});
+  if (!dietData.customExs) return;
+  dietData.customExs.splice(i, 1);
+  lsSet('diet_day' + currentDietDay, dietData);
+  renderDietDay();
+  renderDietStats();
+  showToast('已删除');
+}
+
 function saveDietData(key, val) {
   const dietData = lsGet('diet_day' + currentDietDay, {});
   dietData[key] = val;
@@ -2434,6 +2548,7 @@ function renderDietStats() {
   let completedDays = 0;
   let totalChecks = 0;
   let totalDone = 0;
+  let totalCalories = 0;
   const weights = [];
   for (let d = 1; d <= 21; d++) {
     const dd = lsGet('diet_day' + d, {});
@@ -2444,6 +2559,15 @@ function renderDietStats() {
     if (dayDone > 0) completedDays++;
     totalChecks += plan.checks.length;
     totalDone += dayDone;
+    // Calculate calories for this day
+    plan.checks.forEach(c => {
+      if (checks[c.id]) totalCalories += (c.cal || 0);
+    });
+    // Custom exercise calories
+    const customExs = dd.customExs || [];
+    customExs.forEach(ce => {
+      if (ce.done) totalCalories += (ce.cal || 0);
+    });
     if (dd.weight) weights.push({day: d, weight: parseFloat(dd.weight)});
   }
   const firstW = weights.length > 0 ? weights[0].weight : 0;
@@ -2465,7 +2589,7 @@ function renderDietStats() {
     <div class="stat-box"><div class="stat-val">${completedDays}</div><div class="stat-label">完成天数</div></div>
     <div class="stat-box"><div class="stat-val">${loss}</div><div class="stat-label">减重(kg)</div></div>
     <div class="stat-box"><div class="stat-val">${streak}</div><div class="stat-label">连续打卡</div></div>
-    <div class="stat-box"><div class="stat-val">${rate}%</div><div class="stat-label">完成率</div></div>`;
+    <div class="stat-box"><div class="stat-val">${totalCalories}</div><div class="stat-label">累计消耗(kcal)</div></div>`;
 }
 
 function renderDietWeightChart() {
