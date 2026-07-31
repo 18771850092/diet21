@@ -36,14 +36,14 @@ body {
 /* ====== Layout ====== */
 #app { display:flex; min-height:100vh; }
 .sidebar {
-  width: 80px;
-  min-width: 80px;
+  width: 160px;
+  min-width: 160px;
   background: linear-gradient(180deg, var(--pink-100), var(--pink-200));
   display: flex;
   flex-direction: column;
-  align-items: center;
-  padding: 16px 0;
-  gap: 8px;
+  align-items: stretch;
+  padding: 16px 12px;
+  gap: 6px;
   position: fixed;
   top: 0; left: 0; bottom: 0;
   z-index: 100;
@@ -51,21 +51,26 @@ body {
 }
 .sidebar .logo {
   font-size: 28px;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
   cursor: pointer;
+  text-align: center;
+  padding: 8px 0;
+  border-bottom: 2px dashed var(--pink-300);
 }
 .nav-item {
-  width: 64px;
-  padding: 10px 4px;
+  width: 100%;
+  padding: 12px 14px;
   border-radius: var(--radius);
-  text-align: center;
   cursor: pointer;
   transition: all .25s;
   color: var(--text);
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
-.nav-item .emoji { font-size: 22px; display:block; }
-.nav-item .label { font-size: 10px; margin-top: 4px; }
+.nav-item .emoji { font-size: 22px; display:inline-block; flex-shrink:0; }
+.nav-item .label { font-size: 14px; font-weight: 600; white-space: nowrap; }
 .nav-item:hover { background: rgba(255,255,255,0.5); }
 .nav-item.active {
   background: var(--pink-400);
@@ -74,25 +79,25 @@ body {
 }
 .main {
   flex: 1;
-  margin-left: 80px;
+  margin-left: 160px;
   padding: 16px;
   max-width: 100%;
 }
 @media (max-width: 768px) {
   .sidebar {
     width: 100vw;
-    height: 64px;
-    min-height: 64px;
+    height: 60px;
+    min-height: 60px;
     flex-direction: row;
     justify-content: space-around;
     bottom: 0; top: auto; left: 0;
     padding: 4px 0;
   }
   .sidebar .logo { display:none; }
-  .nav-item { width: auto; flex:1; padding: 6px 2px; }
+  .nav-item { width: auto; flex:1; padding: 6px 2px; flex-direction: column; gap: 2px; }
   .nav-item .emoji { font-size: 20px; }
-  .nav-item .label { font-size: 9px; }
-  .main { margin-left: 0; margin-bottom: 64px; padding: 12px; }
+  .nav-item .label { font-size: 10px; }
+  .main { margin-left: 0; margin-bottom: 60px; padding: 12px; }
 }
 
 /* ====== Card ====== */
@@ -415,7 +420,7 @@ tr:hover { background: var(--pink-50); }
 <div id="app">
   <!-- Sidebar -->
   <nav class="sidebar" id="sidebar">
-    <div class="logo" onclick="navigate('home')">🌸</div>
+    <div class="logo" onclick="navigate('home')">🌸<div style="font-size:13px;font-weight:700;color:var(--pink-600);margin-top:4px;">我的工作台</div></div>
     <div class="nav-item active" data-page="home" onclick="navigate('home')">
       <span class="emoji">🏠</span><span class="label">首页</span>
     </div>
@@ -569,6 +574,7 @@ tr:hover { background: var(--pink-50); }
       <div id="study-xingce" class="study-sub" style="display:none;">
         <div class="sub-tabs" id="xingceSubTabs">
           <div class="sub-tab active" onclick="switchXingceSub('stats')">做题统计</div>
+          <div class="sub-tab" onclick="switchXingceSub('lecture')">🎧 听课统计</div>
           <div class="sub-tab" onclick="switchXingceSub('plan')">学习计划</div>
           <div class="sub-tab" onclick="switchXingceSub('errors')">错题记录</div>
           <div class="sub-tab" onclick="switchXingceSub('checkin')">每日打卡</div>
@@ -617,6 +623,43 @@ tr:hover { background: var(--pink-50); }
             <div class="table-wrap">
               <table id="xcRecordTable"><thead><tr><th>日期</th><th>科目</th><th>做题</th><th>正确</th><th>正确率</th><th>用时</th><th></th></tr></thead><tbody></tbody></table>
             </div>
+          </div>
+        </div>
+
+        <!-- Xingce Lecture -->
+        <div id="xingce-lecture" class="xingce-sec" style="display:none;">
+          <div class="card">
+            <div class="card-title">🎧 行测听课打卡</div>
+            <div class="form-row">
+              <div class="form-group" style="flex:1;"><label>日期</label><input type="date" id="xcLecDate"></div>
+              <div class="form-group" style="flex:1;"><label>听课节数</label><input type="number" id="xcLecCount" min="0" placeholder="0"></div>
+              <div class="form-group" style="flex:1;"><label>听课时长(分)</label><input type="number" id="xcLecMinutes" min="0" placeholder="0"></div>
+            </div>
+            <div class="form-group">
+              <label>课程内容/备注</label>
+              <input type="text" id="xcLecContent" placeholder="如:判断推理-图形推理第3节">
+            </div>
+            <button class="btn" onclick="addXingceLecture()">保存记录</button>
+          </div>
+          <div class="card">
+            <div class="card-title">📈 听课趋势</div>
+            <div class="sub-tabs">
+              <div class="sub-tab active" onclick="setXingceLecRange('day',this)">日</div>
+              <div class="sub-tab" onclick="setXingceLecRange('week',this)">周</div>
+              <div class="sub-tab" onclick="setXingceLecRange('month',this)">月</div>
+            </div>
+            <div style="font-size:12px;color:var(--pink-500);margin-bottom:4px;">听课节数趋势</div>
+            <canvas id="xcLecChartCount" width="600" height="180"></canvas>
+            <div style="font-size:12px;color:var(--pink-500);margin: 8px 0 4px;">听课时长趋势</div>
+            <canvas id="xcLecChartTime" width="600" height="180"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-title">📊 听课统计</div>
+            <div class="stat-grid" id="xcLecStats"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">📋 听课记录</div>
+            <div id="xcLecList"></div>
           </div>
         </div>
 
@@ -754,6 +797,7 @@ tr:hover { background: var(--pink-50); }
       <div id="study-shenlun" class="study-sub" style="display:none;">
         <div class="sub-tabs" id="shenlunSubTabs">
           <div class="sub-tab active" onclick="switchShenlunSub('stats')">做题统计</div>
+          <div class="sub-tab" onclick="switchShenlunSub('lecture')">🎧 听课统计</div>
           <div class="sub-tab" onclick="switchShenlunSub('plan')">学习计划</div>
           <div class="sub-tab" onclick="switchShenlunSub('errors')">错题记录</div>
           <div class="sub-tab" onclick="switchShenlunSub('checkin')">每日打卡</div>
@@ -802,6 +846,43 @@ tr:hover { background: var(--pink-50); }
             <div class="table-wrap">
               <table id="slRecordTable"><thead><tr><th>日期</th><th>科目</th><th>做题</th><th>正确</th><th>正确率</th><th>用时</th><th></th></tr></thead><tbody></tbody></table>
             </div>
+          </div>
+        </div>
+
+        <!-- Shenlun Lecture -->
+        <div id="shenlun-lecture" class="shenlun-sec" style="display:none;">
+          <div class="card">
+            <div class="card-title">🎧 申论听课打卡</div>
+            <div class="form-row">
+              <div class="form-group" style="flex:1;"><label>日期</label><input type="date" id="slLecDate"></div>
+              <div class="form-group" style="flex:1;"><label>听课节数</label><input type="number" id="slLecCount" min="0" placeholder="0"></div>
+              <div class="form-group" style="flex:1;"><label>听课时长(分)</label><input type="number" id="slLecMinutes" min="0" placeholder="0"></div>
+            </div>
+            <div class="form-group">
+              <label>课程内容/备注</label>
+              <input type="text" id="slLecContent" placeholder="如:归纳概括-方法精讲第2节">
+            </div>
+            <button class="btn" onclick="addShenlunLecture()">保存记录</button>
+          </div>
+          <div class="card">
+            <div class="card-title">📈 听课趋势</div>
+            <div class="sub-tabs">
+              <div class="sub-tab active" onclick="setShenlunLecRange('day',this)">日</div>
+              <div class="sub-tab" onclick="setShenlunLecRange('week',this)">周</div>
+              <div class="sub-tab" onclick="setShenlunLecRange('month',this)">月</div>
+            </div>
+            <div style="font-size:12px;color:var(--pink-500);margin-bottom:4px;">听课节数趋势</div>
+            <canvas id="slLecChartCount" width="600" height="180"></canvas>
+            <div style="font-size:12px;color:var(--pink-500);margin: 8px 0 4px;">听课时长趋势</div>
+            <canvas id="slLecChartTime" width="600" height="180"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-title">📊 听课统计</div>
+            <div class="stat-grid" id="slLecStats"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">📋 听课记录</div>
+            <div id="slLecList"></div>
           </div>
         </div>
 
@@ -1330,7 +1411,7 @@ function renderStudy() {
   renderShenlunPapers();
   // Set default dates
   const today = todayStr();
-  ['xcDate','slDate','xcCheckinDate','slCheckinDate','xcPaperDate','slPaperDate'].forEach(id => {
+  ['xcDate','slDate','xcCheckinDate','slCheckinDate','xcPaperDate','slPaperDate','xcLecDate','slLecDate'].forEach(id => {
     const el = document.getElementById(id);
     if (el && !el.value) el.value = today;
   });
@@ -1440,6 +1521,7 @@ function switchXingceSub(sub) {
   document.querySelectorAll('.xingce-sec').forEach(s => s.style.display = 'none');
   document.getElementById('xingce-' + sub).style.display = '';
   if (sub === 'stats') renderXingceCharts();
+  if (sub === 'lecture') renderXingceLectures();
   if (sub === 'errors') renderXingceErrorChart();
   if (sub === 'checkin') renderXingceCheckinChart();
   if (sub === 'papers') renderXingcePaperChart();
@@ -1682,6 +1764,76 @@ function renderXingceCheckinChart() {
   drawLineChart('xcCheckinChart', labels, data, '学习时长(分)', '#ff7a9c');
 }
 
+// Xingce Lecture
+let xcLecRange = 'day';
+
+function addXingceLecture() {
+  const date = document.getElementById('xcLecDate').value;
+  const count = parseInt(document.getElementById('xcLecCount').value) || 0;
+  const minutes = parseInt(document.getElementById('xcLecMinutes').value) || 0;
+  const content = document.getElementById('xcLecContent').value.trim();
+  if (!date) { showToast('请选择日期'); return; }
+  const lectures = lsGet('xc_lectures', []);
+  lectures.push({date, count, minutes, content});
+  lsSet('xc_lectures', lectures);
+  document.getElementById('xcLecCount').value = '';
+  document.getElementById('xcLecMinutes').value = '';
+  document.getElementById('xcLecContent').value = '';
+  renderXingceLectures();
+  showToast('记录成功 🎧');
+}
+
+function renderXingceLectures() {
+  const lectures = lsGet('xc_lectures', []);
+  // Stats
+  const days = new Set(lectures.map(l => l.date)).size;
+  const totalCount = lectures.reduce((s,l) => s + (l.count||0), 0);
+  const totalMin = lectures.reduce((s,l) => s + (l.minutes||0), 0);
+  document.getElementById('xcLecStats').innerHTML = `
+    <div class="stat-box"><div class="stat-val">${days}</div><div class="stat-label">听课天数</div></div>
+    <div class="stat-box"><div class="stat-val">${totalCount}</div><div class="stat-label">累计节数</div></div>
+    <div class="stat-box"><div class="stat-val">${totalMin}</div><div class="stat-label">累计时长(分)</div></div>
+    <div class="stat-box"><div class="stat-val">${lectures.length}</div><div class="stat-label">记录次数</div></div>`;
+  // Charts
+  const grouped = groupByRange(lectures, xcLecRange);
+  const labels = Object.keys(grouped).sort();
+  const countData = labels.map(l => grouped[l].reduce((s,r) => s + (r.count||0), 0));
+  const timeData = labels.map(l => grouped[l].reduce((s,r) => s + (r.minutes||0), 0));
+  drawLineChart('xcLecChartCount', labels, countData, '听课节数', '#ff7a9c');
+  drawLineChart('xcLecChartTime', labels, timeData, '听课时长(分)', '#ffa0b8');
+  // List
+  const sorted = [...lectures].sort((a,b) => b.date.localeCompare(a.date));
+  let html = '';
+  sorted.forEach(l => {
+    const idx = lectures.indexOf(l);
+    html += `<div class="history-item">
+      <div>🎧 ${l.count}节 · ${l.minutes}分钟<br>${l.content ? '<span style="font-size:11px;">' + l.content + '</span><br>' : ''}<span class="date">${l.date}</span></div>
+      <button class="delete-btn" onclick="deleteXingceLecture(${idx})">✕</button>
+    </div>`;
+  });
+  document.getElementById('xcLecList').innerHTML = html || '<div style="color:var(--text-light);text-align:center;padding:12px;">暂无听课记录</div>';
+}
+
+function deleteXingceLecture(i) {
+  const lectures = lsGet('xc_lectures', []);
+  lectures.splice(i, 1);
+  lsSet('xc_lectures', lectures);
+  renderXingceLectures();
+}
+
+function setXingceLecRange(range, el) {
+  el.parentElement.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  xcLecRange = range;
+  const lectures = lsGet('xc_lectures', []);
+  const grouped = groupByRange(lectures, xcLecRange);
+  const labels = Object.keys(grouped).sort();
+  const countData = labels.map(l => grouped[l].reduce((s,r) => s + (r.count||0), 0));
+  const timeData = labels.map(l => grouped[l].reduce((s,r) => s + (r.minutes||0), 0));
+  drawLineChart('xcLecChartCount', labels, countData, '听课节数', '#ff7a9c');
+  drawLineChart('xcLecChartTime', labels, timeData, '听课时长(分)', '#ffa0b8');
+}
+
 // Xingce Papers
 function addXingcePaper() {
   const date = document.getElementById('xcPaperDate').value;
@@ -1763,6 +1915,7 @@ function switchShenlunSub(sub) {
   document.querySelectorAll('.shenlun-sec').forEach(s => s.style.display = 'none');
   document.getElementById('shenlun-' + sub).style.display = '';
   if (sub === 'stats') renderShenlunCharts();
+  if (sub === 'lecture') renderShenlunLectures();
   if (sub === 'errors') renderShenlunErrorChart();
   if (sub === 'checkin') renderShenlunCheckinChart();
   if (sub === 'papers') renderShenlunPaperChart();
@@ -1968,6 +2121,76 @@ function renderShenlunPaperChart() {
     return t > 0 ? c / t * 100 : 0;
   });
   drawLineChart('slPaperChart', labels, data, '正确率(%)', '#e0315c');
+}
+
+// Shenlun Lecture
+let slLecRange = 'day';
+
+function addShenlunLecture() {
+  const date = document.getElementById('slLecDate').value;
+  const count = parseInt(document.getElementById('slLecCount').value) || 0;
+  const minutes = parseInt(document.getElementById('slLecMinutes').value) || 0;
+  const content = document.getElementById('slLecContent').value.trim();
+  if (!date) { showToast('请选择日期'); return; }
+  const lectures = lsGet('sl_lectures', []);
+  lectures.push({date, count, minutes, content});
+  lsSet('sl_lectures', lectures);
+  document.getElementById('slLecCount').value = '';
+  document.getElementById('slLecMinutes').value = '';
+  document.getElementById('slLecContent').value = '';
+  renderShenlunLectures();
+  showToast('记录成功 🎧');
+}
+
+function renderShenlunLectures() {
+  const lectures = lsGet('sl_lectures', []);
+  // Stats
+  const days = new Set(lectures.map(l => l.date)).size;
+  const totalCount = lectures.reduce((s,l) => s + (l.count||0), 0);
+  const totalMin = lectures.reduce((s,l) => s + (l.minutes||0), 0);
+  document.getElementById('slLecStats').innerHTML = `
+    <div class="stat-box"><div class="stat-val">${days}</div><div class="stat-label">听课天数</div></div>
+    <div class="stat-box"><div class="stat-val">${totalCount}</div><div class="stat-label">累计节数</div></div>
+    <div class="stat-box"><div class="stat-val">${totalMin}</div><div class="stat-label">累计时长(分)</div></div>
+    <div class="stat-box"><div class="stat-val">${lectures.length}</div><div class="stat-label">记录次数</div></div>`;
+  // Charts
+  const grouped = groupByRange(lectures, slLecRange);
+  const labels = Object.keys(grouped).sort();
+  const countData = labels.map(l => grouped[l].reduce((s,r) => s + (r.count||0), 0));
+  const timeData = labels.map(l => grouped[l].reduce((s,r) => s + (r.minutes||0), 0));
+  drawLineChart('slLecChartCount', labels, countData, '听课节数', '#ff7a9c');
+  drawLineChart('slLecChartTime', labels, timeData, '听课时长(分)', '#ffa0b8');
+  // List
+  const sorted = [...lectures].sort((a,b) => b.date.localeCompare(a.date));
+  let html = '';
+  sorted.forEach(l => {
+    const idx = lectures.indexOf(l);
+    html += `<div class="history-item">
+      <div>🎧 ${l.count}节 · ${l.minutes}分钟<br>${l.content ? '<span style="font-size:11px;">' + l.content + '</span><br>' : ''}<span class="date">${l.date}</span></div>
+      <button class="delete-btn" onclick="deleteShenlunLecture(${idx})">✕</button>
+    </div>`;
+  });
+  document.getElementById('slLecList').innerHTML = html || '<div style="color:var(--text-light);text-align:center;padding:12px;">暂无听课记录</div>';
+}
+
+function deleteShenlunLecture(i) {
+  const lectures = lsGet('sl_lectures', []);
+  lectures.splice(i, 1);
+  lsSet('sl_lectures', lectures);
+  renderShenlunLectures();
+}
+
+function setShenlunLecRange(range, el) {
+  el.parentElement.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  slLecRange = range;
+  const lectures = lsGet('sl_lectures', []);
+  const grouped = groupByRange(lectures, slLecRange);
+  const labels = Object.keys(grouped).sort();
+  const countData = labels.map(l => grouped[l].reduce((s,r) => s + (r.count||0), 0));
+  const timeData = labels.map(l => grouped[l].reduce((s,r) => s + (r.minutes||0), 0));
+  drawLineChart('slLecChartCount', labels, countData, '听课节数', '#ff7a9c');
+  drawLineChart('slLecChartTime', labels, timeData, '听课时长(分)', '#ffa0b8');
 }
 
 // ====== Group by range ======
@@ -2372,7 +2595,7 @@ function renderCalliCalendar(callis) {
 function init() {
   // Default dates
   const today = todayStr();
-  ['xcDate','slDate','xcCheckinDate','slCheckinDate','xcPaperDate','slPaperDate','calliDate'].forEach(id => {
+  ['xcDate','slDate','xcCheckinDate','slCheckinDate','xcPaperDate','slPaperDate','xcLecDate','slLecDate','calliDate'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = today;
   });
