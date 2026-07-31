@@ -1,0 +1,2385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>我的工作台</title>
+<style>
+/* ====== CSS Variables ====== */
+:root {
+  --pink-50: #fff5f7;
+  --pink-100: #ffe0e6;
+  --pink-200: #ffc2d1;
+  --pink-300: #ffa0b8;
+  --pink-400: #ff7a9c;
+  --pink-500: #f54e7a;
+  --pink-600: #e0315c;
+  --pink-700: #b51e44;
+  --bg: var(--pink-50);
+  --card-bg: #fff;
+  --text: #4a2a35;
+  --text-light: #8a6a75;
+  --radius: 14px;
+  --shadow: 0 4px 16px rgba(245,78,122,0.12);
+  --shadow-lg: 0 8px 32px rgba(245,78,122,0.18);
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ====== Layout ====== */
+#app { display:flex; min-height:100vh; }
+.sidebar {
+  width: 80px;
+  min-width: 80px;
+  background: linear-gradient(180deg, var(--pink-100), var(--pink-200));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 0;
+  gap: 8px;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+  overflow-y: auto;
+}
+.sidebar .logo {
+  font-size: 28px;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+.nav-item {
+  width: 64px;
+  padding: 10px 4px;
+  border-radius: var(--radius);
+  text-align: center;
+  cursor: pointer;
+  transition: all .25s;
+  color: var(--text);
+  flex-shrink: 0;
+}
+.nav-item .emoji { font-size: 22px; display:block; }
+.nav-item .label { font-size: 10px; margin-top: 4px; }
+.nav-item:hover { background: rgba(255,255,255,0.5); }
+.nav-item.active {
+  background: var(--pink-400);
+  color: #fff;
+  box-shadow: var(--shadow);
+}
+.main {
+  flex: 1;
+  margin-left: 80px;
+  padding: 16px;
+  max-width: 100%;
+}
+@media (max-width: 768px) {
+  .sidebar {
+    width: 100vw;
+    height: 64px;
+    min-height: 64px;
+    flex-direction: row;
+    justify-content: space-around;
+    bottom: 0; top: auto; left: 0;
+    padding: 4px 0;
+  }
+  .sidebar .logo { display:none; }
+  .nav-item { width: auto; flex:1; padding: 6px 2px; }
+  .nav-item .emoji { font-size: 20px; }
+  .nav-item .label { font-size: 9px; }
+  .main { margin-left: 0; margin-bottom: 64px; padding: 12px; }
+}
+
+/* ====== Card ====== */
+.card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.card-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--pink-600);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.card-subtitle {
+  font-size: 13px;
+  color: var(--text-light);
+  margin-bottom: 10px;
+}
+
+/* ====== Form Elements ====== */
+input[type="text"], input[type="number"], input[type="date"], input[type="time"], textarea, select {
+  width: 100%;
+  padding: 8px 12px;
+  border: 2px solid var(--pink-200);
+  border-radius: 10px;
+  font-size: 13px;
+  background: var(--pink-50);
+  color: var(--text);
+  outline: none;
+  transition: border-color .2s;
+  font-family: inherit;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--pink-400); }
+textarea { resize: vertical; min-height: 60px; }
+.btn {
+  display: inline-block;
+  padding: 8px 16px;
+  background: var(--pink-400);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all .2s;
+  font-weight: 600;
+  font-family: inherit;
+}
+.btn:hover { background: var(--pink-500); transform: translateY(-1px); box-shadow: var(--shadow); }
+.btn:active { transform: translateY(0); }
+.btn-sm { padding: 4px 10px; font-size: 11px; }
+.btn-outline { background: transparent; color: var(--pink-500); border: 2px solid var(--pink-300); }
+.btn-outline:hover { background: var(--pink-100); }
+.btn-danger { background: #ff6b6b; }
+.btn-danger:hover { background: #e55; }
+.form-row { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.form-row > * { flex: 1; min-width: 80px; }
+.form-group { margin-bottom: 10px; }
+.form-group label { display:block; font-size: 12px; color: var(--text-light); margin-bottom: 4px; }
+
+/* ====== Todo ====== */
+.todo-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--pink-50);
+  border-radius: 10px;
+  margin-bottom: 6px;
+  transition: all .2s;
+}
+.todo-item.done { opacity: .5; }
+.todo-item.done .todo-text { text-decoration: line-through; }
+.todo-text { flex:1; font-size: 13px; }
+.checkbox {
+  width: 22px; height: 22px;
+  border: 2px solid var(--pink-300);
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: all .2s;
+}
+.checkbox.checked { background: var(--pink-400); border-color: var(--pink-400); }
+.checkbox.checked::after { content: '✓'; color: #fff; font-size: 14px; font-weight: bold; }
+.delete-btn {
+  background: none; border: none; color: #ccc; cursor: pointer; font-size: 16px; padding: 0 4px;
+}
+.delete-btn:hover { color: #ff6b6b; }
+
+/* ====== Checkin Cards ====== */
+.checkin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+.checkin-card {
+  background: var(--pink-50);
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .2s;
+  border: 2px solid transparent;
+}
+.checkin-card:hover { border-color: var(--pink-200); }
+.checkin-card.done { background: var(--pink-100); border-color: var(--pink-400); }
+.checkin-card .icon { font-size: 24px; }
+.checkin-card .name { font-size: 11px; color: var(--text-light); margin-top: 4px; }
+.checkin-card .value { font-size: 18px; font-weight: 700; color: var(--pink-600); }
+
+/* ====== Stats ====== */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.stat-box {
+  background: linear-gradient(135deg, var(--pink-100), var(--pink-200));
+  border-radius: 12px;
+  padding: 10px;
+  text-align: center;
+}
+.stat-box .stat-val { font-size: 22px; font-weight: 800; color: var(--pink-600); }
+.stat-box .stat-label { font-size: 10px; color: var(--text-light); }
+
+/* ====== Tabs ====== */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+  background: var(--pink-100);
+  border-radius: 10px;
+  padding: 4px;
+  overflow-x: auto;
+}
+.tab {
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  white-space: nowrap;
+  transition: all .2s;
+  color: var(--text-light);
+  flex-shrink: 0;
+}
+.tab.active { background: var(--pink-400); color: #fff; font-weight: 600; }
+
+/* ====== Sub-tabs ====== */
+.sub-tabs {
+  display: flex; gap: 4px; margin-bottom: 12px;
+  background: var(--pink-50); border-radius: 8px; padding: 3px; overflow-x: auto;
+}
+.sub-tab {
+  padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 11px;
+  white-space: nowrap; transition: all .2s; color: var(--text-light); flex-shrink: 0;
+}
+.sub-tab.active { background: var(--pink-300); color: #fff; font-weight: 600; }
+
+/* ====== Canvas ====== */
+canvas { width: 100%; height: auto; display: block; }
+
+/* ====== Progress ====== */
+.progress-bar {
+  width: 100%; height: 12px;
+  background: var(--pink-100);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--pink-300), var(--pink-500));
+  border-radius: 6px;
+  transition: width .5s ease;
+}
+
+/* ====== Day navigation ====== */
+.day-nav {
+  display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 12px;
+}
+.day-nav .day-btn {
+  width: 36px; height: 36px; border-radius: 50%;
+  border: none; background: var(--pink-200); cursor: pointer; font-size: 18px; color: var(--pink-600);
+  display: flex; align-items: center; justify-content: center; transition: all .2s;
+}
+.day-nav .day-btn:hover { background: var(--pink-400); color: #fff; }
+.day-nav .day-label { font-size: 16px; font-weight: 700; color: var(--pink-600); min-width: 100px; text-align: center; }
+
+/* ====== Meal ====== */
+.meal-item {
+  background: var(--pink-50);
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 6px;
+}
+.meal-item .meal-label { font-size: 12px; color: var(--pink-500); font-weight: 600; }
+.meal-item .meal-content { font-size: 13px; }
+
+/* ====== History List ====== */
+.history-item {
+  padding: 8px 12px; background: var(--pink-50); border-radius: 8px; margin-bottom: 4px; font-size: 12px;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+}
+.history-item .date { color: var(--text-light); font-size: 11px; }
+
+/* ====== Calendar ====== */
+.calendar {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 8px;
+}
+.calendar .cal-header { text-align: center; font-size: 10px; color: var(--text-light); padding: 4px 0; }
+.calendar .cal-day {
+  aspect-ratio: 1; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+  font-size: 11px; cursor: pointer; transition: all .2s; background: var(--pink-50); color: var(--text);
+}
+.calendar .cal-day.done { background: var(--pink-400); color: #fff; font-weight: 700; }
+.calendar .cal-day.empty { background: transparent; }
+.calendar .cal-day.today { border: 2px solid var(--pink-500); }
+
+/* ====== Exam Countdown ====== */
+.exam-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 12px; background: var(--pink-50); border-radius: 10px; margin-bottom: 6px;
+}
+.exam-item .exam-name { font-size: 13px; font-weight: 600; }
+.exam-item .exam-count { font-size: 20px; font-weight: 800; color: var(--pink-500); }
+.exam-item .exam-date { font-size: 11px; color: var(--text-light); }
+
+/* ====== Overlay ====== */
+.overlay {
+  display: none;
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.3);
+  z-index: 200;
+  justify-content: center;
+  align-items: center;
+}
+.overlay.show { display: flex; }
+.modal {
+  background: #fff;
+  border-radius: var(--radius);
+  padding: 20px;
+  max-width: 90%;
+  width: 360px;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+}
+.modal h3 { color: var(--pink-600); margin-bottom: 12px; }
+
+/* ====== Animation ====== */
+@keyframes pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+.animate-pop { animation: pop .3s ease; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-in { animation: fadeIn .3s ease; }
+
+/* ====== Toast ====== */
+.toast {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  background: rgba(245,78,122,0.95); color: #fff; padding: 12px 24px;
+  border-radius: 12px; font-size: 14px; z-index: 300; opacity: 0; pointer-events: none;
+  transition: opacity .3s; font-weight: 600;
+}
+.toast.show { opacity: 1; }
+
+/* ====== Home ====== */
+.home-hero {
+  background: linear-gradient(135deg, var(--pink-200), var(--pink-400));
+  border-radius: var(--radius);
+  padding: 24px 16px;
+  text-align: center;
+  margin-bottom: 14px;
+  color: #fff;
+}
+.home-hero .time { font-size: 32px; font-weight: 800; }
+.home-hero .date { font-size: 14px; margin-top: 4px; opacity: .9; }
+.home-hero .quote { margin-top: 12px; font-size: 13px; font-style: italic; opacity: .95; }
+.home-hero .quote-en { font-size: 11px; opacity: .8; }
+
+.home-overview .checkin-grid { margin-top: 4px; }
+
+/* ====== Table ====== */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th, td { padding: 6px 8px; text-align: center; border-bottom: 1px solid var(--pink-100); }
+th { color: var(--pink-500); font-weight: 600; }
+tr:hover { background: var(--pink-50); }
+
+/* ====== Phase color ====== */
+.phase-1 { border-left: 4px solid #ffd700; }
+.phase-2 { border-left: 4px solid #90c31f; }
+.phase-3 { border-left: 4px solid #ff8c00; }
+.phase-4 { border-left: 4px solid #ff69b4; }
+
+.section { display: none; }
+.section.active { display: block; }
+
+.hidden { display: none; }
+
+.pink-badge {
+  display: inline-block; padding: 2px 8px; border-radius: 8px; font-size: 10px;
+  background: var(--pink-100); color: var(--pink-600); font-weight: 600;
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Sidebar -->
+  <nav class="sidebar" id="sidebar">
+    <div class="logo" onclick="navigate('home')">🌸</div>
+    <div class="nav-item active" data-page="home" onclick="navigate('home')">
+      <span class="emoji">🏠</span><span class="label">首页</span>
+    </div>
+    <div class="nav-item" data-page="daily" onclick="navigate('daily')">
+      <span class="emoji">📅</span><span class="label">每日计划</span>
+    </div>
+    <div class="nav-item" data-page="reading" onclick="navigate('reading')">
+      <span class="emoji">📖</span><span class="label">每日阅读</span>
+    </div>
+    <div class="nav-item" data-page="study" onclick="navigate('study')">
+      <span class="emoji">📚</span><span class="label">学习备考</span>
+    </div>
+    <div class="nav-item" data-page="diet" onclick="navigate('diet')">
+      <span class="emoji">🦢</span><span class="label">减肥计划</span>
+    </div>
+    <div class="nav-item" data-page="calli" onclick="navigate('calli')">
+      <span class="emoji">✍️</span><span class="label">练字计划</span>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="main">
+    <!-- ====== HOME ====== -->
+    <section id="page-home" class="section active">
+      <div class="home-hero">
+        <div class="time" id="homeTime">--:--</div>
+        <div class="date" id="homeDate">加载中...</div>
+        <div class="quote" id="homeQuote"></div>
+        <div class="quote-en" id="homeQuoteEn"></div>
+      </div>
+      <div class="card home-overview">
+        <div class="card-title">📊 今日打卡概览</div>
+        <div class="checkin-grid" id="homeOverview"></div>
+      </div>
+    </section>
+
+    <!-- ====== DAILY PLAN ====== -->
+    <section id="page-daily" class="section">
+      <div class="card">
+        <div class="card-title">📅 今日计划</div>
+        <div id="dailyDate" style="font-size:13px;color:var(--text-light);margin-bottom:12px;"></div>
+        
+        <div class="card-subtitle">📝 待办事项</div>
+        <div class="form-row" style="margin-bottom:8px;">
+          <input type="text" id="todoInput" placeholder="添加待办..." onkeypress="if(event.key==='Enter')addTodo()">
+          <button class="btn" onclick="addTodo()">添加</button>
+        </div>
+        <div id="todoList"></div>
+        <div style="margin-top:8px;">
+          <label style="font-size:11px;color:var(--text-light);">
+            <input type="checkbox" id="todoRepeat" style="width:auto;margin-right:4px;"> 每日重复
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">✅ 每日打卡</div>
+        <div class="form-row">
+          <div class="form-group" style="flex:1;">
+            <label>🌅 早起时间</label>
+            <input type="time" id="wakeTime" onchange="saveDailyCheckin('wakeTime', this.value)">
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label>💧 喝水杯数</label>
+            <input type="number" id="waterCups" min="0" placeholder="0" onchange="saveDailyCheckin('waterCups', this.value)">
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label>🏃 运动打卡</label>
+            <select id="exerciseDone" onchange="saveDailyCheckin('exerciseDone', this.value)">
+              <option value="">未打卡</option>
+              <option value="✅">已运动</option>
+              <option value="🚶">散步</option>
+              <option value="🏃">跑步</option>
+              <option value="🧘">瑜伽</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== READING ====== -->
+    <section id="page-reading" class="section">
+      <div class="card">
+        <div class="card-title">📖 记录今日阅读</div>
+        <div class="form-group">
+          <label>书名</label>
+          <input type="text" id="readBook" placeholder="书名">
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="flex:1;">
+            <label>阅读页数</label>
+            <input type="number" id="readPages" placeholder="页数" min="0">
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label>阅读时长(分钟)</label>
+            <input type="number" id="readMinutes" placeholder="分钟" min="0">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>阅读笔记</label>
+          <textarea id="readNotes" placeholder="今天的阅读心得..."></textarea>
+        </div>
+        <button class="btn" onclick="addReading()">保存记录</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📊 阅读统计</div>
+        <div class="stat-grid" id="readStats"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📜 阅读历史</div>
+        <div id="readHistory"></div>
+      </div>
+    </section>
+
+    <!-- ====== STUDY ====== -->
+    <section id="page-study" class="section">
+      <div class="tabs" id="studyTabs">
+        <div class="tab active" onclick="switchStudyTab('plan')">📋 每日计划</div>
+        <div class="tab" onclick="switchStudyTab('xingce')">📐 行测学习</div>
+        <div class="tab" onclick="switchStudyTab('shenlun')">✍️ 申论学习</div>
+      </div>
+
+      <!-- 3.1 Study Plan -->
+      <div id="study-plan" class="study-sub active">
+        <div class="card">
+          <div class="card-title">📅 学习每日计划</div>
+          <div id="studyPlanList"></div>
+          <div class="form-row" style="margin-top:8px;">
+            <input type="text" id="studyPlanInput" placeholder="添加学习计划...">
+            <select id="studyPlanType" style="flex:0 0 80px;">
+              <option value="xingce">行测</option>
+              <option value="shenlun">申论</option>
+            </select>
+            <button class="btn" onclick="addStudyPlan()">添加</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">⏰ 考试倒计时</div>
+          <div class="form-row" style="margin-bottom:10px;">
+            <input type="text" id="examName" placeholder="考试名称(如国考)">
+            <input type="date" id="examDate" style="flex:0 0 140px;">
+            <button class="btn" onclick="addExam()">添加</button>
+          </div>
+          <div id="examList"></div>
+        </div>
+      </div>
+
+      <!-- 3.2 Xingce -->
+      <div id="study-xingce" class="study-sub" style="display:none;">
+        <div class="sub-tabs" id="xingceSubTabs">
+          <div class="sub-tab active" onclick="switchXingceSub('stats')">做题统计</div>
+          <div class="sub-tab" onclick="switchXingceSub('plan')">学习计划</div>
+          <div class="sub-tab" onclick="switchXingceSub('errors')">错题记录</div>
+          <div class="sub-tab" onclick="switchXingceSub('checkin')">每日打卡</div>
+          <div class="sub-tab" onclick="switchXingceSub('papers')">套卷分析</div>
+        </div>
+
+        <!-- Xingce Stats -->
+        <div id="xingce-stats" class="xingce-sec">
+          <div class="card">
+            <div class="card-title">📝 记录做题</div>
+            <div class="form-row">
+              <div class="form-group" style="flex:1;"><label>日期</label><input type="date" id="xcDate"></div>
+              <div class="form-group" style="flex:1;"><label>科目</label>
+                <select id="xcSubject">
+                  <option value="言语">言语</option>
+                  <option value="资料">资料</option>
+                  <option value="判断">判断</option>
+                  <option value="数量">数量</option>
+                  <option value="常识">常识</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="flex:1;"><label>做题数</label><input type="number" id="xcTotal" min="0" placeholder="0"></div>
+              <div class="form-group" style="flex:1;"><label>正确数</label><input type="number" id="xcCorrect" min="0" placeholder="0"></div>
+              <div class="form-group" style="flex:1;"><label>用时(分)</label><input type="number" id="xcMinutes" min="0" placeholder="0"></div>
+            </div>
+            <button class="btn" onclick="addXingceRecord()">保存记录</button>
+          </div>
+          <div class="card">
+            <div class="card-title">📈 统计趋势</div>
+            <div class="sub-tabs">
+              <div class="sub-tab active" onclick="setXingceRange('day',this)">日</div>
+              <div class="sub-tab" onclick="setXingceRange('week',this)">周</div>
+              <div class="sub-tab" onclick="setXingceRange('month',this)">月</div>
+            </div>
+            <div style="font-size:12px;color:var(--pink-500);margin-bottom:4px;">做题数趋势</div>
+            <canvas id="xcChartCount" width="600" height="180"></canvas>
+            <div style="font-size:12px;color:var(--pink-500);margin: 8px 0 4px;">正确率趋势</div>
+            <canvas id="xcChartRate" width="600" height="180"></canvas>
+            <div style="font-size:12px;color:var(--pink-500);margin: 8px 0 4px;">用时趋势</div>
+            <canvas id="xcChartTime" width="600" height="180"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-title">📋 做题记录</div>
+            <div class="table-wrap">
+              <table id="xcRecordTable"><thead><tr><th>日期</th><th>科目</th><th>做题</th><th>正确</th><th>正确率</th><th>用时</th><th></th></tr></thead><tbody></tbody></table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Xingce Plan -->
+        <div id="xingce-plan" class="xingce-sec" style="display:none;">
+          <div class="card">
+            <div class="card-title">📐 行测学习计划</div>
+            <div class="form-row" style="margin-bottom:8px;">
+              <input type="text" id="xcPlanInput" placeholder="添加行测学习计划...">
+              <button class="btn" onclick="addSubPlan('xingce','xcPlanInput')">添加</button>
+            </div>
+            <div id="xcPlanList"></div>
+          </div>
+        </div>
+
+        <!-- Xingce Errors -->
+        <div id="xingce-errors" class="xingce-sec" style="display:none;">
+          <div class="card">
+            <div class="card-title">❌ 错题记录</div>
+            <div class="form-group">
+              <label>错题内容</label>
+              <textarea id="xcErrorInput" placeholder="输入错题内容..."></textarea>
+            </div>
+            <div class="form-row" style="margin-bottom:8px;">
+              <div class="form-group" style="flex:1;"><label>科目</label>
+                <select id="xcErrorSubject">
+                  <option value="言语">言语</option>
+                  <option value="资料">资料</option>
+                  <option value="判断">判断</option>
+                  <option value="数量">数量</option>
+                  <option value="常识">常识</option>
+                </select>
+              </div>
+              <div class="form-group" style="flex:0 0 auto;align-self:flex-end;">
+                <button class="btn btn-sm" onclick="addError('xingce')">📷 拍照</button>
+                <button class="btn btn-sm" onclick="addErrorVoice('xingce')">🎤 语音</button>
+                <button class="btn" onclick="addError('xingce')">保存</button>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">📊 错题统计</div>
+            <div class="sub-tabs">
+              <div class="sub-tab active" onclick="setXingceErrorRange('day',this)">日</div>
+              <div class="sub-tab" onclick="setXingceErrorRange('week',this)">周</div>
+              <div class="sub-tab" onclick="setXingceErrorRange('month',this)">月</div>
+            </div>
+            <canvas id="xcErrorChart" width="600" height="180"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-title">📋 错题列表</div>
+            <div id="xcErrorList"></div>
+          </div>
+        </div>
+
+        <!-- Xingce Checkin -->
+        <div id="xingce-checkin" class="xingce-sec" style="display:none;">
+          <div class="card">
+            <div class="card-title">⏱️ 行测每日打卡</div>
+            <div class="form-row">
+              <div class="form-group" style="flex:1;"><label>日期</label><input type="date" id="xcCheckinDate"></div>
+              <div class="form-group" style="flex:1;"><label>学习时长(分)</label><input type="number" id="xcCheckinMinutes" min="0" placeholder="0"></div>
+              <button class="btn" style="align-self:flex-end;" onclick="addStudyCheckin('xingce')">打卡</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">📊 学习时长统计</div>
+            <div class="sub-tabs">
+              <div class="sub-tab active" onclick="setXingceCheckinRange('day',this)">日</div>
+              <div class="sub-tab" onclick="setXingceCheckinRange('week',this)">周</div>
+              <div class="sub-tab" onclick="setXingceCheckinRange('month',this)">月</div>
+            </div>
+            <canvas id="xcCheckinChart" width="600" height="180"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-title">📋 打卡记录</div>
+            <div id="xcCheckinList"></div>
+          </div>
+        </div>
+
+        <!-- Xingce Papers -->
+        <div id="xingce-papers" class="xingce-sec" style="display:none;">
+          <div class="card">
+            <div class="card-title">📋 行测套卷分析</div>
+            <div class="form-group"><label>做题日期</label><input type="date" id="xcPaperDate"></div>
+            <div class="form-group"><label>套题来源</label><input type="text" id="xcPaperSource" placeholder="如:2024国考副省级"></div>
+            <div class="form-row">
+              <div class="form-group" style="flex:1;"><label>言语题量</label><input type="number" id="xcP_yanyu" value="0" min="0"></div>
+              <div class="form-group" style="flex:1;"><label>言语正确</label><input type="number" id="xcP_yanyu_c" value="0" min="0"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="flex:1;"><label>资料题量</label><input type="number" id="xcP_ziliao" value="0" min="0"></div>
+              <div class="form-group" style="flex:1;"><label>资料正确</label><input type="number" id="xcP_ziliao_c" value="0" min="0"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="flex:1;"><label>判断图推题量</label><input type="number" id="xcP_tutui" value="0" min="0"></div>
+              <div class="form-group" style="flex:1;"><label>判断图推正确</label><input type="number" id="xcP_tutui_c" value="0" min="0"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="flex:1;"><label>判断逻辑题量</label><input type="number" id="xcP_luoji" value="0" min="0"></div>
+              <div class="form-group" style="flex:1;"><label>判断逻辑正确</label><input type="number" id="xcP_luoji_c" value="0" min="0"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="flex:1;"><label>判断定义类比题量</label><input type="number" id="xcP_dingyi" value="0" min="0"></div>
+              <div class="form-group" style="flex:1;"><label>判断定义类比正确</label><input type="number" id="xcP_dingyi_c" value="0" min="0"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="flex:1;"><label>数量题量</label><input type="number" id="xcP_shuliang" value="0" min="0"></div>
+              <div class="form-group" style="flex:1;"><label>数量正确</label><input type="number" id="xcP_shuliang_c" value="0" min="0"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="flex:1;"><label>常识题量</label><input type="number" id="xcP_changshi" value="0" min="0"></div>
+              <div class="form-group" style="flex:1;"><label>常识正确</label><input type="number" id="xcP_changshi_c" value="0" min="0"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="flex:1;"><label>用时(分)</label><input type="number" id="xcPaperMinutes" value="0" min="0"></div>
+              <div class="form-group" style="flex:1;"><label>总分</label><input type="number" id="xcPaperScore" step="0.1" placeholder="选填"></div>
+            </div>
+            <div class="form-group"><label>击败率(%)</label><input type="number" id="xcPaperBeat" step="0.1" placeholder="选填"></div>
+            <div class="form-group"><label>备注(错题/遗忘知识点)</label><textarea id="xcPaperNotes" placeholder="记录错题和遗忘的知识点..."></textarea></div>
+            <button class="btn" onclick="addXingcePaper()">保存套卷</button>
+          </div>
+          <div class="card">
+            <div class="card-title">📈 成绩趋势</div>
+            <canvas id="xcPaperChart" width="600" height="200"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-title">📋 套卷列表</div>
+            <div id="xcPaperList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.3 Shenlun -->
+      <div id="study-shenlun" class="study-sub" style="display:none;">
+        <div class="sub-tabs" id="shenlunSubTabs">
+          <div class="sub-tab active" onclick="switchShenlunSub('stats')">做题统计</div>
+          <div class="sub-tab" onclick="switchShenlunSub('plan')">学习计划</div>
+          <div class="sub-tab" onclick="switchShenlunSub('errors')">错题记录</div>
+          <div class="sub-tab" onclick="switchShenlunSub('checkin')">每日打卡</div>
+          <div class="sub-tab" onclick="switchShenlunSub('papers')">套卷分析</div>
+        </div>
+
+        <!-- Shenlun Stats -->
+        <div id="shenlun-stats" class="shenlun-sec">
+          <div class="card">
+            <div class="card-title">📝 记录做题</div>
+            <div class="form-row">
+              <div class="form-group" style="flex:1;"><label>日期</label><input type="date" id="slDate"></div>
+              <div class="form-group" style="flex:1;"><label>科目</label>
+                <select id="slSubject">
+                  <option value="归纳概括">归纳概括</option>
+                  <option value="综合分析">综合分析</option>
+                  <option value="对策建议">对策建议</option>
+                  <option value="公文写作">公文写作</option>
+                  <option value="大作文">大作文</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="flex:1;"><label>做题数</label><input type="number" id="slTotal" min="0" placeholder="0"></div>
+              <div class="form-group" style="flex:1;"><label>正确数</label><input type="number" id="slCorrect" min="0" placeholder="0"></div>
+              <div class="form-group" style="flex:1;"><label>用时(分)</label><input type="number" id="slMinutes" min="0" placeholder="0"></div>
+            </div>
+            <button class="btn" onclick="addShenlunRecord()">保存记录</button>
+          </div>
+          <div class="card">
+            <div class="card-title">📈 统计趋势</div>
+            <div class="sub-tabs">
+              <div class="sub-tab active" onclick="setShenlunRange('day',this)">日</div>
+              <div class="sub-tab" onclick="setShenlunRange('week',this)">周</div>
+              <div class="sub-tab" onclick="setShenlunRange('month',this)">月</div>
+            </div>
+            <div style="font-size:12px;color:var(--pink-500);margin-bottom:4px;">做题数趋势</div>
+            <canvas id="slChartCount" width="600" height="180"></canvas>
+            <div style="font-size:12px;color:var(--pink-500);margin: 8px 0 4px;">正确率趋势</div>
+            <canvas id="slChartRate" width="600" height="180"></canvas>
+            <div style="font-size:12px;color:var(--pink-500);margin: 8px 0 4px;">用时趋势</div>
+            <canvas id="slChartTime" width="600" height="180"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-title">📋 做题记录</div>
+            <div class="table-wrap">
+              <table id="slRecordTable"><thead><tr><th>日期</th><th>科目</th><th>做题</th><th>正确</th><th>正确率</th><th>用时</th><th></th></tr></thead><tbody></tbody></table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shenlun Plan -->
+        <div id="shenlun-plan" class="shenlun-sec" style="display:none;">
+          <div class="card">
+            <div class="card-title">✍️ 申论学习计划</div>
+            <div class="form-row" style="margin-bottom:8px;">
+              <input type="text" id="slPlanInput" placeholder="添加申论学习计划...">
+              <button class="btn" onclick="addSubPlan('shenlun','slPlanInput')">添加</button>
+            </div>
+            <div id="slPlanList"></div>
+          </div>
+        </div>
+
+        <!-- Shenlun Errors -->
+        <div id="shenlun-errors" class="shenlun-sec" style="display:none;">
+          <div class="card">
+            <div class="card-title">❌ 错题记录</div>
+            <div class="form-group">
+              <label>错题内容</label>
+              <textarea id="slErrorInput" placeholder="输入错题内容..."></textarea>
+            </div>
+            <div class="form-row" style="margin-bottom:8px;">
+              <div class="form-group" style="flex:1;"><label>科目</label>
+                <select id="slErrorSubject">
+                  <option value="归纳概括">归纳概括</option>
+                  <option value="综合分析">综合分析</option>
+                  <option value="对策建议">对策建议</option>
+                  <option value="公文写作">公文写作</option>
+                  <option value="大作文">大作文</option>
+                </select>
+              </div>
+              <div class="form-group" style="flex:0 0 auto;align-self:flex-end;">
+                <button class="btn btn-sm" onclick="addError('shenlun')">📷 拍照</button>
+                <button class="btn btn-sm" onclick="addErrorVoice('shenlun')">🎤 语音</button>
+                <button class="btn" onclick="addError('shenlun')">保存</button>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">📊 错题统计</div>
+            <div class="sub-tabs">
+              <div class="sub-tab active" onclick="setShenlunErrorRange('day',this)">日</div>
+              <div class="sub-tab" onclick="setShenlunErrorRange('week',this)">周</div>
+              <div class="sub-tab" onclick="setShenlunErrorRange('month',this)">月</div>
+            </div>
+            <canvas id="slErrorChart" width="600" height="180"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-title">📋 错题列表</div>
+            <div id="slErrorList"></div>
+          </div>
+        </div>
+
+        <!-- Shenlun Checkin -->
+        <div id="shenlun-checkin" class="shenlun-sec" style="display:none;">
+          <div class="card">
+            <div class="card-title">⏱️ 申论每日打卡</div>
+            <div class="form-row">
+              <div class="form-group" style="flex:1;"><label>日期</label><input type="date" id="slCheckinDate"></div>
+              <div class="form-group" style="flex:1;"><label>学习时长(分)</label><input type="number" id="slCheckinMinutes" min="0" placeholder="0"></div>
+              <button class="btn" style="align-self:flex-end;" onclick="addStudyCheckin('shenlun')">打卡</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">📊 学习时长统计</div>
+            <div class="sub-tabs">
+              <div class="sub-tab active" onclick="setShenlunCheckinRange('day',this)">日</div>
+              <div class="sub-tab" onclick="setShenlunCheckinRange('week',this)">周</div>
+              <div class="sub-tab" onclick="setShenlunCheckinRange('month',this)">月</div>
+            </div>
+            <canvas id="slCheckinChart" width="600" height="180"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-title">📋 打卡记录</div>
+            <div id="slCheckinList"></div>
+          </div>
+        </div>
+
+        <!-- Shenlun Papers -->
+        <div id="shenlun-papers" class="shenlun-sec" style="display:none;">
+          <div class="card">
+            <div class="card-title">📋 申论套卷分析</div>
+            <div class="form-group"><label>做题日期</label><input type="date" id="slPaperDate"></div>
+            <div class="form-group"><label>套题来源</label><input type="text" id="slPaperSource" placeholder="如:2024国考副省级"></div>
+            <div class="form-row">
+              <div class="form-group" style="flex:1;"><label>归纳概括题量</label><input type="number" id="slP_guina" value="0" min="0"></div>
+              <div class="form-group" style="flex:1;"><label>归纳概括正确</label><input type="number" id="slP_guina_c" value="0" min="0"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="flex:1;"><label>综合分析题量</label><input type="number" id="slP_zonghe" value="0" min="0"></div>
+              <div class="form-group" style="flex:1;"><label>综合分析正确</label><input type="number" id="slP_zonghe_c" value="0" min="0"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="flex:1;"><label>对策建议题量</label><input type="number" id="slP_duice" value="0" min="0"></div>
+              <div class="form-group" style="flex:1;"><label>对策建议正确</label><input type="number" id="slP_duice_c" value="0" min="0"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="flex:1;"><label>公文写作题量</label><input type="number" id="slP_gongwen" value="0" min="0"></div>
+              <div class="form-group" style="flex:1;"><label>公文写作正确</label><input type="number" id="slP_gongwen_c" value="0" min="0"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="flex:1;"><label>大作文题量</label><input type="number" id="slP_dazuowen" value="0" min="0"></div>
+              <div class="form-group" style="flex:1;"><label>大作文正确</label><input type="number" id="slP_dazuowen_c" value="0" min="0"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="flex:1;"><label>用时(分)</label><input type="number" id="slPaperMinutes" value="0" min="0"></div>
+              <div class="form-group" style="flex:1;"><label>总分</label><input type="number" id="slPaperScore" step="0.1" placeholder="选填"></div>
+            </div>
+            <div class="form-group"><label>击败率(%)</label><input type="number" id="slPaperBeat" step="0.1" placeholder="选填"></div>
+            <div class="form-group"><label>备注(错题/遗忘知识点)</label><textarea id="slPaperNotes" placeholder="记录错题和遗忘的知识点..."></textarea></div>
+            <button class="btn" onclick="addShenlunPaper()">保存套卷</button>
+          </div>
+          <div class="card">
+            <div class="card-title">📈 成绩趋势</div>
+            <canvas id="slPaperChart" width="600" height="200"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-title">📋 套卷列表</div>
+            <div id="slPaperList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== DIET ====== -->
+    <section id="page-diet" class="section">
+      <div class="card">
+        <div class="card-title">🦢 21天减肥计划</div>
+        <div class="progress-bar" style="margin-bottom:8px;">
+          <div class="progress-fill" id="dietProgress" style="width:0%"></div>
+        </div>
+        <div class="stat-grid" id="dietStats"></div>
+      </div>
+
+      <div class="day-nav">
+        <button class="day-btn" onclick="changeDietDay(-1)">‹</button>
+        <div class="day-label" id="dietDayLabel">Day 1</div>
+        <button class="day-btn" onclick="changeDietDay(1)">›</button>
+      </div>
+
+      <div class="card" id="dietDayCard">
+        <div id="dietDayContent"></div>
+
+        <div class="card-subtitle" style="margin-top:12px;">🍽️ 饮食打卡</div>
+        <div id="dietMealCheck"></div>
+
+        <div class="card-subtitle" style="margin-top:12px;">🏃 运动打卡</div>
+        <div id="dietExerciseCheck"></div>
+
+        <div class="form-row" style="margin-top:12px;">
+          <div class="form-group" style="flex:1;"><label>🌅 早起时间</label><input type="time" id="dietWakeTime" onchange="saveDietData('wakeTime', this.value)"></div>
+          <div class="form-group" style="flex:1;"><label>⚖️ 体重(kg)</label><input type="number" id="dietWeight" step="0.1" placeholder="记录体重" onchange="saveDietData('weight', this.value)"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📈 体重变化曲线</div>
+        <canvas id="dietWeightChart" width="600" height="200"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📏 维度记录</div>
+        <div class="form-row">
+          <div class="form-group" style="flex:1;"><label>大腿(cm)</label><input type="number" id="dietThigh" step="0.1" placeholder="0" onchange="saveDietMeasure('thigh', this.value)"></div>
+          <div class="form-group" style="flex:1;"><label>小腿(cm)</label><input type="number" id="dietCalf" step="0.1" placeholder="0" onchange="saveDietMeasure('calf', this.value)"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="flex:1;"><label>腰(cm)</label><input type="number" id="dietWaist" step="0.1" placeholder="0" onchange="saveDietMeasure('waist', this.value)"></div>
+          <div class="form-group" style="flex:1;"><label>臀(cm)</label><input type="number" id="dietHip" step="0.1" placeholder="0" onchange="saveDietMeasure('hip', this.value)"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="flex:1;"><label>手臂(cm)</label><input type="number" id="dietArm" step="0.1" placeholder="0" onchange="saveDietMeasure('arm', this.value)"></div>
+          <div class="form-group" style="flex:1;"><label>胸围(cm)</label><input type="number" id="dietChest" step="0.1" placeholder="0" onchange="saveDietMeasure('chest', this.value)"></div>
+        </div>
+      </div>
+
+      <div class="card" id="dietMeasureCard" style="display:none;">
+        <div class="card-title">📊 维度对比</div>
+        <div class="table-wrap">
+          <table id="dietMeasureTable">
+            <thead><tr><th>维度</th><th>起始</th><th>当前</th><th>变化</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== CALLIGRAPHY ====== -->
+    <section id="page-calli" class="section">
+      <div class="card">
+        <div class="card-title">✍️ 每日练字打卡</div>
+        <div class="form-row">
+          <div class="form-group" style="flex:1;"><label>日期</label><input type="date" id="calliDate"></div>
+          <div class="form-group" style="flex:1;"><label>时长(分)</label><input type="number" id="calliMinutes" min="0" placeholder="0"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="flex:1;"><label>字体/篇目</label><input type="text" id="calliContent" placeholder="如:颜真卿 多宝塔碑"></div>
+          <div class="form-group" style="flex:1;"><label>张数</label><input type="number" id="calliSheets" min="0" placeholder="0"></div>
+        </div>
+        <button class="btn" onclick="addCalli()">打卡</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📊 练字统计</div>
+        <div class="stat-grid" id="calliStats"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📅 日历视图</div>
+        <div id="calliCalendar"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📜 练字记录</div>
+        <div id="calliHistory"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Overlay for modals -->
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeOverlay()">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ====== Diet Plan Data (from /tmp/diet_data.txt) ======
+const PLAN={1:{phase:1,phaseName:'🌸 第一阶段·液断',phaseClass:'phase-1',title:'Day 1 · 启动日',icon:'🍵',meals:[{icon:'🍵',label:'🌅 早餐',content:'椰子水 / 美式咖啡'},{icon:'🥛',label:'☀️ 午餐',content:'脱脂牛奶 / 无糖酸奶'},{icon:'🫖',label:'🌙 晚餐',content:'东方树叶 / 茉莉花茶'}],checks:[{id:'water',icon:'💧',text:'饮水 2500ml+'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},2:{phase:1,phaseName:'🌸 第一阶段·液断',phaseClass:'phase-1',title:'Day 2 · 排毒日',icon:'🍵',meals:[{icon:'🍵',label:'🌅 早餐',content:'椰子水 / 美式咖啡'},{icon:'🥛',label:'☀️ 午餐',content:'脱脂牛奶 / 无糖酸奶'},{icon:'🫖',label:'🌙 晚餐',content:'东方树叶 / 茉莉花茶'}],checks:[{id:'water',icon:'💧',text:'饮水 2500ml+'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min（3组×10min）'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},3:{phase:1,phaseName:'🌸 第一阶段·液断',phaseClass:'phase-1',title:'Day 3 · 阶段收官',icon:'🍵',meals:[{icon:'🍵',label:'🌅 早餐',content:'椰子水 / 美式咖啡'},{icon:'🥛',label:'☀️ 午餐',content:'脱脂牛奶 / 无糖酸奶'},{icon:'🫖',label:'🌙 晚餐',content:'东方树叶 / 茉莉花茶'}],checks:[{id:'water',icon:'💧',text:'饮水 2500ml+'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'swan2',icon:'🦢',text:'睡前天鹅颈拉伸 10min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},4:{phase:2,phaseName:'🌿 第二阶段·轻断食',phaseClass:'phase-2',title:'Day 4 · 玉米日',icon:'🌽',meals:[{icon:'🌽',label:'🌞 全天',content:'3 根水果玉米（可换馒头/荞麦面/红薯）'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},5:{phase:2,phaseName:'🌿 第二阶段·轻断食',phaseClass:'phase-2',title:'Day 5 · 水果日',icon:'🍎',meals:[{icon:'🍎',label:'🌞 全天',content:'3 个苹果（可换圣女果/柚子/香蕉/黄瓜）'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},6:{phase:2,phaseName:'🌿 第二阶段·轻断食',phaseClass:'phase-2',title:'Day 6 · 蛋白日',icon:'🥚',meals:[{icon:'🥚',label:'🌞 全天',content:'5 个鸡蛋（或 2蛋+无糖豆浆）'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'swan2',icon:'🦢',text:'睡前天鹅颈拉伸 10min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},7:{phase:2,phaseName:'🌿 第二阶段·轻断食',phaseClass:'phase-2',title:'Day 7 · 蛋白日',icon:'🦐',meals:[{icon:'🦐',label:'🌞 全天',content:'水煮虾每餐10只（可换鸡胸/牛/鱼）'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},8:{phase:2,phaseName:'🌿 第二阶段·轻断食',phaseClass:'phase-2',title:'Day 8 · 蔬菜日',icon:'🥦',meals:[{icon:'🥦',label:'🌞 全天',content:'200g 西兰花（可换黄瓜/菠菜/番茄）'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'swan2',icon:'🦢',text:'睡前天鹅颈拉伸 10min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},9:{phase:3,phaseName:'🧡 第三阶段·三日轻断',phaseClass:'phase-3',title:'Day 9 · 黄瓜鸡蛋版',icon:'🥒',meals:[{icon:'🥚',label:'🌅 早餐',content:'1 根黄瓜 + 1 枚鸡蛋'},{icon:'🥚',label:'☀️ 午餐',content:'1 根黄瓜 + 2 枚鸡蛋'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},10:{phase:3,phaseName:'🧡 第三阶段·三日轻断',phaseClass:'phase-3',title:'Day 10 · 香蕉鸡蛋版',icon:'🍌',meals:[{icon:'🥚',label:'🌅 早餐',content:'1 根香蕉 + 1 枚鸡蛋'},{icon:'🥚',label:'☀️ 午餐',content:'1 根香蕉 + 2 枚鸡蛋'},{icon:'🍌',label:'🌙 晚餐',content:'1 根香蕉'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'swan2',icon:'🦢',text:'睡前天鹅颈拉伸 10min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},11:{phase:3,phaseName:'🧡 第三阶段·三日轻断',phaseClass:'phase-3',title:'Day 11 · 黄瓜鸡蛋版',icon:'🥒',meals:[{icon:'🥚',label:'🌅 早餐',content:'1 根黄瓜 + 1 枚鸡蛋'},{icon:'🥚',label:'☀️ 午餐',content:'1 根黄瓜 + 2 枚鸡蛋'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},12:{phase:4,phaseName:'💝 第四阶段·冲刺巩固',phaseClass:'phase-4',title:'Day 12 · 轻碳日',icon:'🌽',meals:[{icon:'🥚',label:'🌅 早餐',content:'2 枚鸡蛋'},{icon:'🌽',label:'☀️ 午餐',content:'1 根水果玉米'},{icon:'🍌',label:'🌙 晚餐',content:'1 根香蕉'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'swan2',icon:'🦢',text:'睡前天鹅颈拉伸 10min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},13:{phase:4,phaseName:'💝 第四阶段·冲刺巩固',phaseClass:'phase-4',title:'Day 13 · 轻碳日',icon:'🌽',meals:[{icon:'🥚',label:'🌅 早餐',content:'2 枚鸡蛋'},{icon:'🌽',label:'☀️ 午餐',content:'1 根水果玉米'},{icon:'🍌',label:'🌙 晚餐',content:'1 根香蕉'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},14:{phase:4,phaseName:'💝 第四阶段·冲刺巩固',phaseClass:'phase-4',title:'Day 14 · 均衡日',icon:'🥛',meals:[{icon:'🥛',label:'🌅 早餐',content:'无糖豆浆/脱脂奶 + 1 枚鸡蛋'},{icon:'🌽',label:'☀️ 午餐',content:'1 根玉米 + 1 个红薯'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},15:{phase:4,phaseName:'💝 第四阶段·冲刺巩固',phaseClass:'phase-4',title:'Day 15 · 均衡日',icon:'🥛',meals:[{icon:'🥛',label:'🌅 早餐',content:'无糖豆浆/脱脂奶 + 1 枚鸡蛋'},{icon:'🌽',label:'☀️ 午餐',content:'1 根玉米 + 1 个红薯'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},16:{phase:4,phaseName:'💝 第四阶段·冲刺巩固',phaseClass:'phase-4',title:'Day 16 · 均衡日',icon:'🥛',meals:[{icon:'🥛',label:'🌅 早餐',content:'无糖豆浆/脱脂奶 + 1 枚鸡蛋'},{icon:'🌽',label:'☀️ 午餐',content:'1 根玉米 + 1 个红薯'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'swan2',icon:'🦢',text:'睡前天鹅颈拉伸 10min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},17:{phase:4,phaseName:'💝 第四阶段·冲刺巩固',phaseClass:'phase-4',title:'Day 17 · 复食过渡',icon:'🥬',meals:[{icon:'🥚',label:'🌅 早餐',content:'无糖豆浆 + 1 枚鸡蛋'},{icon:'🥬',label:'☀️ 午餐',content:'清炒时蔬（少油少盐）'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},18:{phase:4,phaseName:'💝 第四阶段·冲刺巩固',phaseClass:'phase-4',title:'Day 18 · 复食过渡',icon:'🥬',meals:[{icon:'🥚',label:'🌅 早餐',content:'无糖豆浆 + 1 枚鸡蛋'},{icon:'🥬',label:'☀️ 午餐',content:'清炒时蔬（少油少盐）'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'swan2',icon:'🦢',text:'睡前天鹅颈拉伸 10min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},19:{phase:4,phaseName:'💝 第四阶段·冲刺巩固',phaseClass:'phase-4',title:'Day 19 · 复食过渡',icon:'🥬',meals:[{icon:'🥚',label:'🌅 早餐',content:'无糖豆浆 + 1 枚鸡蛋'},{icon:'🥬',label:'☀️ 午餐',content:'清炒时蔬（少油少盐）'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},20:{phase:4,phaseName:'💝 第四阶段·冲刺巩固',phaseClass:'phase-4',title:'Day 20 · 复食过渡',icon:'🥬',meals:[{icon:'🥚',label:'🌅 早餐',content:'无糖豆浆 + 1 枚鸡蛋'},{icon:'🥬',label:'☀️ 午餐',content:'清炒时蔬（少油少盐）'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'swan2',icon:'🦢',text:'睡前天鹅颈拉伸 10min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},21:{phase:4,phaseName:'🎉 第四阶段·完结撒花',phaseClass:'phase-4',title:'Day 21 · 完结撒花 🎉',icon:'🎉',meals:[{icon:'🥚',label:'🌅 早餐',content:'无糖豆浆 + 1 枚鸡蛋'},{icon:'🥬',label:'☀️ 午餐',content:'清炒时蔬（少油少盐）'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'photo',icon:'📸',text:'拍对比照 / 记录三围'}]}};const DAY_EMOJI={1:'🍵',2:'🍵',3:'🍵',4:'🌽',5:'🍎',6:'🥚',7:'🦐',8:'🥦',9:'🥒',10:'🍌',11:'🥒',12:'🌽',13:'🌽',14:'🥛',15:'🥛',16:'🥛',17:'🥬',18:'🥬',19:'🥬',20:'🥬',21:'🎉'};
+
+// ====== Motivational Quotes ======
+const QUOTES = [
+  {cn:'每一次努力都算数，每一步都在靠近目标。',en:'Every effort counts, every step brings you closer.'},
+  {cn:'今天的坚持，是明天的底气。',en:"Today's persistence is tomorrow's confidence."},
+  {cn:'你比想象中更强大，继续加油！',en:'You are stronger than you think, keep going!'},
+  {cn:'自律给你自由，坚持给你力量。',en:'Discipline gives you freedom, persistence gives you strength.'},
+  {cn:'不积跬步无以至千里，今天也请迈出一步。',en:'A journey of a thousand miles begins with a single step.'},
+  {cn:'星光不问赶路人，时光不负有心人。',en:'Stars do not question the traveler, time does not fail the diligent.'},
+  {cn:'变好的过程都不太舒服，但结果一定很美。',en:'The process of getting better is uncomfortable, but the result is beautiful.'},
+  {cn:'你现在的努力，是未来的你在求救。',en:'Your effort now is your future self calling for help.'},
+  {cn:'种一棵树最好的时间是十年前，其次是现在。',en:'The best time to plant a tree was 10 years ago, the second best is now.'},
+  {cn:'所有的毫不费力，背后都是拼尽全力。',en:'Behind every effortless success is full effort.'},
+  {cn:'比你优秀的人比你还努力，你有什么理由不奋斗？',en:'Those better than you work harder than you, what is your excuse?'},
+  {cn:'每天进步一点点，就是最好的进步。',en:'A little progress every day is the best progress.'},
+  {cn:'生活不会亏待每一个努力的人。',en:'Life will not let down anyone who tries hard.'},
+  {cn:'你的坚持终将美好，你的努力终被看见。',en:'Your persistence will be beautiful, your effort will be seen.'},
+  {cn:'没有伞的孩子必须努力奔跑。',en:'Children without umbrellas must run hard.'},
+  {cn:'只要路是对的，就不怕路远。',en:'As long as the path is right, the distance does not matter.'},
+  {cn:'越努力越幸运，越坚持越优秀。',en:'The harder you work, the luckier you get; the longer you persist, the better you become.'},
+  {cn:'今天不吃苦，明天就吃亏。',en:'No hardship today, no gain tomorrow.'},
+  {cn:'你的态度决定你的高度。',en:'Your attitude determines your altitude.'},
+  {cn:'成功=艰苦劳动+正确方法+少说空话。',en:'Success = hard work + right method + less talk.'},
+  {cn:'每一个不曾起舞的日子，都是对生命的辜负。',en:'Every day not danced is a day wasted in life.'}
+];
+
+// ====== Utility Functions ======
+const P = 'workbench_';
+function lsGet(key, def) {
+  try { const v = localStorage.getItem(P + key); return v ? JSON.parse(v) : def; }
+  catch(e) { return def; }
+}
+function lsSet(key, val) {
+  localStorage.setItem(P + key, JSON.stringify(val));
+}
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function dateStr(d) {
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function fmtDate(d) {
+  const days = ['日','一','二','三','四','五','六'];
+  return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 星期${days[d.getDay()]}`;
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1500);
+}
+function animatePop(el) {
+  el.classList.add('animate-pop');
+  setTimeout(() => el.classList.remove('animate-pop'), 300);
+}
+
+// ====== Navigation ======
+function navigate(page) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  const nav = document.querySelector(`.nav-item[data-page="${page}"]`);
+  if (nav) nav.classList.add('active');
+  if (page === 'home') renderHome();
+  if (page === 'daily') renderDaily();
+  if (page === 'reading') renderReading();
+  if (page === 'study') renderStudy();
+  if (page === 'diet') renderDiet();
+  if (page === 'calli') renderCalli();
+}
+
+// ====== Home ======
+function renderHome() {
+  const d = new Date();
+  document.getElementById('homeTime').textContent = 
+    String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  document.getElementById('homeDate').textContent = fmtDate(d);
+  const q = QUOTES[d.getDate() % QUOTES.length];
+  document.getElementById('homeQuote').textContent = '✨ ' + q.cn;
+  document.getElementById('homeQuoteEn').textContent = q.en;
+
+  // Overview
+  const today = todayStr();
+  let html = '';
+  // Daily plan
+  const todos = lsGet('todos_' + today, []);
+  const doneCount = todos.filter(t => t.done).length;
+  html += `<div class="checkin-card ${todos.length && doneCount === todos.length ? 'done' : ''}">
+    <div class="icon">📅</div><div class="name">待办</div><div class="value">${doneCount}/${todos.length}</div></div>`;
+  // Daily checkin
+  const checkin = lsGet('daily_checkin_' + today, {});
+  const checkinItems = [
+    {key:'wakeTime', icon:'🌅', name:'早起'},
+    {key:'waterCups', icon:'💧', name:'喝水'},
+    {key:'exerciseDone', icon:'🏃', name:'运动'}
+  ];
+  checkinItems.forEach(ci => {
+    const val = checkin[ci.key];
+    html += `<div class="checkin-card ${val ? 'done' : ''}"><div class="icon">${ci.icon}</div><div class="name">${ci.name}</div><div class="value">${val || '—'}</div></div>`;
+  });
+  // Reading
+  const readings = lsGet('readings', []);
+  const todayRead = readings.find(r => r.date === today);
+  html += `<div class="checkin-card ${todayRead ? 'done' : ''}"><div class="icon">📖</div><div class="name">阅读</div><div class="value">${todayRead ? todayRead.minutes + '分' : '—'}</div></div>`;
+  // Study
+  const xcCheckins = lsGet('xc_checkins', []);
+  const slCheckins = lsGet('sl_checkins', []);
+  const todayXc = xcCheckins.find(c => c.date === today);
+  const todaySl = slCheckins.find(c => c.date === today);
+  const studyMin = (todayXc ? todayXc.minutes : 0) + (todaySl ? todaySl.minutes : 0);
+  html += `<div class="checkin-card ${studyMin > 0 ? 'done' : ''}"><div class="icon">📚</div><div class="name">学习</div><div class="value">${studyMin > 0 ? studyMin + '分' : '—'}</div></div>`;
+  // Diet
+  const dietData = lsGet('diet_day1', {});
+  const dietDone = dietData.checks ? dietData.checks.filter(c => c).length : 0;
+  html += `<div class="checkin-card ${dietDone > 0 ? 'done' : ''}"><div class="icon">🦢</div><div class="name">减肥</div><div class="value">${dietDone > 0 ? dietDone + '项' : '—'}</div></div>`;
+  // Calli
+  const callis = lsGet('callis', []);
+  const todayCalli = callis.find(c => c.date === today);
+  html += `<div class="checkin-card ${todayCalli ? 'done' : ''}"><div class="icon">✍️</div><div class="name">练字</div><div class="value">${todayCalli ? todayCalli.minutes + '分' : '—'}</div></div>`;
+  document.getElementById('homeOverview').innerHTML = html;
+}
+
+// Update clock every second
+setInterval(() => {
+  if (document.getElementById('page-home').classList.contains('active')) {
+    const d = new Date();
+    document.getElementById('homeTime').textContent = 
+      String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  }
+}, 1000);
+
+// ====== Daily Plan ======
+function renderDaily() {
+  const d = new Date();
+  document.getElementById('dailyDate').textContent = '📅 ' + fmtDate(d);
+  const today = todayStr();
+  const todos = lsGet('todos_' + today, []);
+  const tpl = lsGet('todo_template', []);
+  let html = '';
+  if (todos.length === 0 && tpl.length > 0) {
+    // Auto-create from template
+    tpl.forEach(t => {
+      todos.push({text: t.text, done: false, repeat: true});
+    });
+    lsSet('todos_' + today, todos);
+  }
+  todos.forEach((todo, i) => {
+    html += `<div class="todo-item ${todo.done ? 'done' : ''}">
+      <div class="checkbox ${todo.done ? 'checked' : ''}" onclick="toggleTodo(${i})"></div>
+      <span class="todo-text">${todo.text}</span>
+      <button class="delete-btn" onclick="deleteTodo(${i})">✕</button>
+    </div>`;
+  });
+  document.getElementById('todoList').innerHTML = html || '<div style="color:var(--text-light);text-align:center;padding:12px;">暂无待办</div>';
+  
+  // Checkin
+  const checkin = lsGet('daily_checkin_' + today, {});
+  document.getElementById('wakeTime').value = checkin.wakeTime || '';
+  document.getElementById('waterCups').value = checkin.waterCups || '';
+  document.getElementById('exerciseDone').value = checkin.exerciseDone || '';
+}
+
+function addTodo() {
+  const input = document.getElementById('todoInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const today = todayStr();
+  const todos = lsGet('todos_' + today, []);
+  const repeat = document.getElementById('todoRepeat').checked;
+  todos.push({text, done: false, repeat});
+  lsSet('todos_' + today, todos);
+  if (repeat) {
+    const tpl = lsGet('todo_template', []);
+    tpl.push({text});
+    lsSet('todo_template', tpl);
+  }
+  input.value = '';
+  document.getElementById('todoRepeat').checked = false;
+  renderDaily();
+  showToast('已添加 ✅');
+}
+
+function toggleTodo(i) {
+  const today = todayStr();
+  const todos = lsGet('todos_' + today, []);
+  todos[i].done = !todos[i].done;
+  lsSet('todos_' + today, todos);
+  renderDaily();
+}
+
+function deleteTodo(i) {
+  const today = todayStr();
+  const todos = lsGet('todos_' + today, []);
+  todos.splice(i, 1);
+  lsSet('todos_' + today, todos);
+  const tpl = lsGet('todo_template', []);
+  // Also remove from template if exists
+  const idx = tpl.findIndex(t => t.text === todos[i]?.text);
+  if (idx >= 0) {
+    tpl.splice(idx, 1);
+    lsSet('todo_template', tpl);
+  }
+  renderDaily();
+}
+
+function saveDailyCheckin(key, val) {
+  const today = todayStr();
+  const checkin = lsGet('daily_checkin_' + today, {});
+  checkin[key] = val;
+  lsSet('daily_checkin_' + today, checkin);
+  showToast('已保存 💾');
+}
+
+// ====== Reading ======
+function renderReading() {
+  const readings = lsGet('readings', []);
+  // Stats
+  const days = new Set(readings.map(r => r.date)).size;
+  const totalMin = readings.reduce((s, r) => s + (r.minutes || 0), 0);
+  const books = new Set(readings.map(r => r.book)).size;
+  document.getElementById('readStats').innerHTML = `
+    <div class="stat-box"><div class="stat-val">${days}</div><div class="stat-label">累计天数</div></div>
+    <div class="stat-box"><div class="stat-val">${totalMin}</div><div class="stat-label">累计时长(分)</div></div>
+    <div class="stat-box"><div class="stat-val">${books}</div><div class="stat-label">书籍数</div></div>
+    <div class="stat-box"><div class="stat-val">${readings.length}</div><div class="stat-label">记录次数</div></div>`;
+  // History
+  const sorted = [...readings].reverse();
+  let html = '';
+  sorted.forEach((r, i) => {
+    const idx = readings.length - 1 - i;
+    html += `<div class="history-item">
+      <div><strong>${r.book}</strong> · ${r.pages}页/${r.minutes}分<br><span class="date">${r.date}</span></div>
+      ${r.notes ? `<button class="btn btn-sm" onclick="viewNote(${idx})">查看笔记</button>` : ''}
+      <button class="delete-btn" onclick="deleteReading(${idx})">✕</button>
+    </div>`;
+  });
+  document.getElementById('readHistory').innerHTML = html || '<div style="color:var(--text-light);text-align:center;padding:12px;">暂无记录</div>';
+}
+
+function addReading() {
+  const book = document.getElementById('readBook').value.trim();
+  const pages = parseInt(document.getElementById('readPages').value) || 0;
+  const minutes = parseInt(document.getElementById('readMinutes').value) || 0;
+  const notes = document.getElementById('readNotes').value.trim();
+  if (!book) { showToast('请输入书名'); return; }
+  const readings = lsGet('readings', []);
+  readings.push({date: todayStr(), book, pages, minutes, notes});
+  lsSet('readings', readings);
+  document.getElementById('readBook').value = '';
+  document.getElementById('readPages').value = '';
+  document.getElementById('readMinutes').value = '';
+  document.getElementById('readNotes').value = '';
+  renderReading();
+  showToast('记录成功 📖');
+}
+
+function deleteReading(i) {
+  const readings = lsGet('readings', []);
+  readings.splice(i, 1);
+  lsSet('readings', readings);
+  renderReading();
+}
+
+function viewNote(i) {
+  const readings = lsGet('readings', []);
+  const r = readings[i];
+  document.getElementById('modalContent').innerHTML = `<h3>📖 ${r.book}</h3><p style="font-size:12px;color:var(--text-light);">${r.date}</p><div style="margin-top:8px;white-space:pre-wrap;">${r.notes || '无笔记'}</div><button class="btn" style="margin-top:12px;" onclick="closeOverlay()">关闭</button>`;
+  document.getElementById('overlay').classList.add('show');
+}
+
+function closeOverlay() {
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// ====== Study ======
+let studySubTab = 'plan';
+let xcRange = 'day', xcErrorRange = 'day', xcCheckinRange = 'day';
+let slRange = 'day', slErrorRange = 'day', slCheckinRange = 'day';
+
+function renderStudy() {
+  renderStudyPlan();
+  renderExams();
+  renderXingceRecords();
+  renderXingcePlans();
+  renderXingceErrors();
+  renderXingceCheckins();
+  renderXingcePapers();
+  renderShenlunRecords();
+  renderShenlunPlans();
+  renderShenlunErrors();
+  renderShenlunCheckins();
+  renderShenlunPapers();
+  // Set default dates
+  const today = todayStr();
+  ['xcDate','slDate','xcCheckinDate','slCheckinDate','xcPaperDate','slPaperDate'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && !el.value) el.value = today;
+  });
+}
+
+function switchStudyTab(tab) {
+  document.querySelectorAll('#studyTabs .tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.querySelectorAll('.study-sub').forEach(s => s.style.display = 'none');
+  studySubTab = tab;
+  if (tab === 'plan') {
+    document.getElementById('study-plan').style.display = '';
+  } else if (tab === 'xingce') {
+    document.getElementById('study-xingce').style.display = '';
+    renderXingceCharts();
+  } else if (tab === 'shenlun') {
+    document.getElementById('study-shenlun').style.display = '';
+    renderShenlunCharts();
+  }
+}
+
+// Study Plan
+function renderStudyPlan() {
+  const plans = lsGet('study_plans', []);
+  let html = '';
+  plans.forEach((p, i) => {
+    html += `<div class="todo-item ${p.done ? 'done' : ''}">
+      <div class="checkbox ${p.done ? 'checked' : ''}" onclick="toggleStudyPlan(${i})"></div>
+      <span class="todo-text"><span class="pink-badge">${p.type === 'xingce' ? '行测' : '申论'}</span> ${p.text}</span>
+      <button class="delete-btn" onclick="deleteStudyPlan(${i})">✕</button>
+    </div>`;
+  });
+  document.getElementById('studyPlanList').innerHTML = html || '<div style="color:var(--text-light);text-align:center;padding:12px;">暂无计划</div>';
+}
+
+function addStudyPlan() {
+  const text = document.getElementById('studyPlanInput').value.trim();
+  const type = document.getElementById('studyPlanType').value;
+  if (!text) return;
+  const plans = lsGet('study_plans', []);
+  plans.push({text, type, done: false});
+  lsSet('study_plans', plans);
+  document.getElementById('studyPlanInput').value = '';
+  renderStudyPlan();
+  showToast('已添加 📋');
+}
+
+function toggleStudyPlan(i) {
+  const plans = lsGet('study_plans', []);
+  plans[i].done = !plans[i].done;
+  lsSet('study_plans', plans);
+  renderStudyPlan();
+}
+
+function deleteStudyPlan(i) {
+  const plans = lsGet('study_plans', []);
+  plans.splice(i, 1);
+  lsSet('study_plans', plans);
+  renderStudyPlan();
+}
+
+// Exams
+function renderExams() {
+  const exams = lsGet('exams', []);
+  let html = '';
+  const now = new Date();
+  exams.forEach((e, i) => {
+    const diff = Math.ceil((new Date(e.date) - now) / (1000*60*60*24));
+    const days = diff >= 0 ? diff : 0;
+    html += `<div class="exam-item">
+      <div>
+        <div class="exam-name">${e.name}</div>
+        <div class="exam-date">${e.date}</div>
+      </div>
+      <div class="exam-count">${diff >= 0 ? days : '已过'}<span style="font-size:12px;">${diff >= 0 ? '天' : ''}</span></div>
+      <button class="delete-btn" onclick="deleteExam(${i})">✕</button>
+    </div>`;
+  });
+  document.getElementById('examList').innerHTML = html || '<div style="color:var(--text-light);text-align:center;padding:12px;">暂无考试</div>';
+}
+
+function addExam() {
+  const name = document.getElementById('examName').value.trim();
+  const date = document.getElementById('examDate').value;
+  if (!name || !date) { showToast('请填写完整'); return; }
+  const exams = lsGet('exams', []);
+  exams.push({name, date});
+  exams.sort((a,b) => new Date(a.date) - new Date(b.date));
+  lsSet('exams', exams);
+  document.getElementById('examName').value = '';
+  document.getElementById('examDate').value = '';
+  renderExams();
+  showToast('已添加 ⏰');
+}
+
+function deleteExam(i) {
+  const exams = lsGet('exams', []);
+  exams.splice(i, 1);
+  lsSet('exams', exams);
+  renderExams();
+}
+
+// ====== Xingce ======
+function switchXingceSub(sub) {
+  document.querySelectorAll('#xingceSubTabs .sub-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.querySelectorAll('.xingce-sec').forEach(s => s.style.display = 'none');
+  document.getElementById('xingce-' + sub).style.display = '';
+  if (sub === 'stats') renderXingceCharts();
+  if (sub === 'errors') renderXingceErrorChart();
+  if (sub === 'checkin') renderXingceCheckinChart();
+  if (sub === 'papers') renderXingcePaperChart();
+}
+
+function addXingceRecord() {
+  const date = document.getElementById('xcDate').value;
+  const subject = document.getElementById('xcSubject').value;
+  const total = parseInt(document.getElementById('xcTotal').value) || 0;
+  const correct = parseInt(document.getElementById('xcCorrect').value) || 0;
+  const minutes = parseInt(document.getElementById('xcMinutes').value) || 0;
+  if (!date) { showToast('请选择日期'); return; }
+  const records = lsGet('xc_records', []);
+  records.push({date, subject, total, correct, minutes});
+  lsSet('xc_records', records);
+  document.getElementById('xcTotal').value = '';
+  document.getElementById('xcCorrect').value = '';
+  document.getElementById('xcMinutes').value = '';
+  renderXingceRecords();
+  renderXingceCharts();
+  showToast('记录成功 📝');
+}
+
+function renderXingceRecords() {
+  const records = lsGet('xc_records', []);
+  const sorted = [...records].sort((a,b) => b.date.localeCompare(a.date));
+  let html = '';
+  sorted.forEach(r => {
+    const idx = records.indexOf(r);
+    const rate = r.total > 0 ? (r.correct / r.total * 100).toFixed(1) + '%' : '—';
+    html += `<tr><td>${r.date}</td><td>${r.subject}</td><td>${r.total}</td><td>${r.correct}</td><td>${rate}</td><td>${r.minutes}</td><td><button class="delete-btn" onclick="deleteXingceRecord(${idx})">✕</button></td></tr>`;
+  });
+  document.querySelector('#xcRecordTable tbody').innerHTML = html || '<tr><td colspan="7" style="color:var(--text-light);">暂无记录</td></tr>';
+}
+
+function deleteXingceRecord(i) {
+  const records = lsGet('xc_records', []);
+  records.splice(i, 1);
+  lsSet('xc_records', records);
+  renderXingceRecords();
+  renderXingceCharts();
+}
+
+function setXingceRange(range, el) {
+  el.parentElement.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  xcRange = range;
+  renderXingceCharts();
+}
+
+function renderXingceCharts() {
+  const records = lsGet('xc_records', []);
+  const grouped = groupByRange(records, xcRange);
+  const labels = Object.keys(grouped).sort();
+  const countData = labels.map(l => grouped[l].reduce((s,r) => s + r.total, 0));
+  const rateData = labels.map(l => {
+    const t = grouped[l].reduce((s,r) => s + r.total, 0);
+    const c = grouped[l].reduce((s,r) => s + r.correct, 0);
+    return t > 0 ? c / t * 100 : 0;
+  });
+  const timeData = labels.map(l => grouped[l].reduce((s,r) => s + r.minutes, 0));
+  drawLineChart('xcChartCount', labels, countData, '做题数', '#ff7a9c');
+  drawLineChart('xcChartRate', labels, rateData, '正确率(%)', '#e0315c');
+  drawLineChart('xcChartTime', labels, timeData, '用时(分)', '#ffa0b8');
+}
+
+// Xingce Plans
+function renderXingcePlans() {
+  const plans = lsGet('xc_plans', []);
+  let html = '';
+  plans.forEach((p, i) => {
+    html += `<div class="todo-item ${p.done ? 'done' : ''}">
+      <div class="checkbox ${p.done ? 'checked' : ''}" onclick="toggleSubPlan('xc_plans',${i})"></div>
+      <span class="todo-text">${p.text}</span>
+      <button class="delete-btn" onclick="deleteSubPlan('xc_plans',${i})">✕</button>
+    </div>`;
+  });
+  document.getElementById('xcPlanList').innerHTML = html || '<div style="color:var(--text-light);text-align:center;padding:12px;">暂无计划</div>';
+}
+
+function addSubPlan(type, inputId) {
+  const text = document.getElementById(inputId).value.trim();
+  if (!text) return;
+  const key = type === 'xingce' ? 'xc_plans' : 'sl_plans';
+  const plans = lsGet(key, []);
+  plans.push({text, done: false});
+  lsSet(key, plans);
+  document.getElementById(inputId).value = '';
+  if (type === 'xingce') renderXingcePlans();
+  else renderShenlunPlans();
+  showToast('已添加 📋');
+}
+
+function toggleSubPlan(key, i) {
+  const plans = lsGet(key, []);
+  plans[i].done = !plans[i].done;
+  lsSet(key, plans);
+  if (key === 'xc_plans') renderXingcePlans();
+  else renderShenlunPlans();
+}
+
+function deleteSubPlan(key, i) {
+  const plans = lsGet(key, []);
+  plans.splice(i, 1);
+  lsSet(key, plans);
+  if (key === 'xc_plans') renderXingcePlans();
+  else renderShenlunPlans();
+}
+
+// Xingce Errors
+function addError(type) {
+  const inputId = type === 'xingce' ? 'xcErrorInput' : 'slErrorInput';
+  const subjId = type === 'xingce' ? 'xcErrorSubject' : 'slErrorSubject';
+  const content = document.getElementById(inputId).value.trim();
+  const subject = document.getElementById(subjId).value;
+  if (!content) { showToast('请输入错题内容'); return; }
+  const key = type === 'xingce' ? 'xc_errors' : 'sl_errors';
+  const errors = lsGet(key, []);
+  errors.push({date: todayStr(), subject, content});
+  lsSet(key, errors);
+  document.getElementById(inputId).value = '';
+  if (type === 'xingce') {
+    renderXingceErrors();
+    renderXingceErrorChart();
+  } else {
+    renderShenlunErrors();
+    renderShenlunErrorChart();
+  }
+  showToast('已记录 ❌');
+}
+
+function addErrorVoice(type) {
+  const inputId = type === 'xingce' ? 'xcErrorInput' : 'slErrorInput';
+  const el = document.getElementById(inputId);
+  if (!el.value.trim()) {
+    el.value = '[语音录入] ';
+    el.focus();
+    showToast('请口述后保存（模拟语音）🎤');
+  } else {
+    showToast('语音功能模拟，请手动输入 🎤');
+  }
+}
+
+function renderXingceErrors() {
+  const errors = lsGet('xc_errors', []);
+  const sorted = [...errors].reverse();
+  let html = '';
+  sorted.forEach(e => {
+    const idx = errors.indexOf(e);
+    html += `<div class="history-item">
+      <div><span class="pink-badge">${e.subject}</span> ${e.content}<br><span class="date">${e.date}</span></div>
+      <button class="delete-btn" onclick="deleteError('xc_errors',${idx},renderXingceErrors,renderXingceErrorChart)">✕</button>
+    </div>`;
+  });
+  document.getElementById('xcErrorList').innerHTML = html || '<div style="color:var(--text-light);text-align:center;padding:12px;">暂无错题</div>';
+}
+
+function deleteError(key, i, renderFn, chartFn) {
+  const errors = lsGet(key, []);
+  errors.splice(i, 1);
+  lsSet(key, errors);
+  renderFn();
+  chartFn();
+}
+
+function setXingceErrorRange(range, el) {
+  el.parentElement.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  xcErrorRange = range;
+  renderXingceErrorChart();
+}
+
+function renderXingceErrorChart() {
+  const errors = lsGet('xc_errors', []);
+  const grouped = groupByRange(errors, xcErrorRange);
+  const labels = Object.keys(grouped).sort();
+  const data = labels.map(l => grouped[l].length);
+  drawLineChart('xcErrorChart', labels, data, '错题数', '#ff6b6b');
+}
+
+// Xingce Checkin
+function addStudyCheckin(type) {
+  const dateId = type === 'xingce' ? 'xcCheckinDate' : 'slCheckinDate';
+  const minId = type === 'xingce' ? 'xcCheckinMinutes' : 'slCheckinMinutes';
+  const date = document.getElementById(dateId).value;
+  const minutes = parseInt(document.getElementById(minId).value) || 0;
+  if (!date) { showToast('请选择日期'); return; }
+  const key = type === 'xingce' ? 'xc_checkins' : 'sl_checkins';
+  const checkins = lsGet(key, []);
+  // Replace if same date exists
+  const idx = checkins.findIndex(c => c.date === date);
+  if (idx >= 0) checkins[idx].minutes = minutes;
+  else checkins.push({date, minutes});
+  lsSet(key, checkins);
+  document.getElementById(minId).value = '';
+  if (type === 'xingce') {
+    renderXingceCheckins();
+    renderXingceCheckinChart();
+  } else {
+    renderShenlunCheckins();
+    renderShenlunCheckinChart();
+  }
+  showToast('打卡成功 ✅');
+}
+
+function renderXingceCheckins() {
+  const checkins = lsGet('xc_checkins', []);
+  const sorted = [...checkins].sort((a,b) => b.date.localeCompare(a.date));
+  let html = '';
+  sorted.forEach(c => {
+    const idx = checkins.indexOf(c);
+    html += `<div class="history-item">
+      <div>⏱️ ${c.minutes}分钟<br><span class="date">${c.date}</span></div>
+      <button class="delete-btn" onclick="deleteCheckin('xc_checkins',${idx},renderXingceCheckins,renderXingceCheckinChart)">✕</button>
+    </div>`;
+  });
+  document.getElementById('xcCheckinList').innerHTML = html || '<div style="color:var(--text-light);text-align:center;padding:12px;">暂无打卡</div>';
+}
+
+function deleteCheckin(key, i, renderFn, chartFn) {
+  const checkins = lsGet(key, []);
+  checkins.splice(i, 1);
+  lsSet(key, checkins);
+  renderFn();
+  chartFn();
+}
+
+function setXingceCheckinRange(range, el) {
+  el.parentElement.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  xcCheckinRange = range;
+  renderXingceCheckinChart();
+}
+
+function renderXingceCheckinChart() {
+  const checkins = lsGet('xc_checkins', []);
+  const grouped = groupByRange(checkins, xcCheckinRange);
+  const labels = Object.keys(grouped).sort();
+  const data = labels.map(l => grouped[l].reduce((s,c) => s + c.minutes, 0));
+  drawLineChart('xcCheckinChart', labels, data, '学习时长(分)', '#ff7a9c');
+}
+
+// Xingce Papers
+function addXingcePaper() {
+  const date = document.getElementById('xcPaperDate').value;
+  const source = document.getElementById('xcPaperSource').value.trim();
+  if (!date || !source) { showToast('请填写日期和来源'); return; }
+  const subjects = [
+    {name:'言语', total: parseInt(document.getElementById('xcP_yanyu').value)||0, correct: parseInt(document.getElementById('xcP_yanyu_c').value)||0},
+    {name:'资料', total: parseInt(document.getElementById('xcP_ziliao').value)||0, correct: parseInt(document.getElementById('xcP_ziliao_c').value)||0},
+    {name:'判断图推', total: parseInt(document.getElementById('xcP_tutui').value)||0, correct: parseInt(document.getElementById('xcP_tutui_c').value)||0},
+    {name:'判断逻辑', total: parseInt(document.getElementById('xcP_luoji').value)||0, correct: parseInt(document.getElementById('xcP_luoji_c').value)||0},
+    {name:'判断定义类比', total: parseInt(document.getElementById('xcP_dingyi').value)||0, correct: parseInt(document.getElementById('xcP_dingyi_c').value)||0},
+    {name:'数量', total: parseInt(document.getElementById('xcP_shuliang').value)||0, correct: parseInt(document.getElementById('xcP_shuliang_c').value)||0},
+    {name:'常识', total: parseInt(document.getElementById('xcP_changshi').value)||0, correct: parseInt(document.getElementById('xcP_changshi_c').value)||0}
+  ];
+  const minutes = parseInt(document.getElementById('xcPaperMinutes').value) || 0;
+  const score = parseFloat(document.getElementById('xcPaperScore').value) || null;
+  const beat = parseFloat(document.getElementById('xcPaperBeat').value) || null;
+  const notes = document.getElementById('xcPaperNotes').value.trim();
+  const papers = lsGet('xc_papers', []);
+  papers.push({date, source, subjects, minutes, score, beat, notes});
+  lsSet('xc_papers', papers);
+  // Clear
+  ['xcPaperSource','xcPaperMinutes','xcPaperScore','xcPaperBeat','xcPaperNotes'].forEach(id => document.getElementById(id).value = '');
+  ['xcP_yanyu','xcP_yanyu_c','xcP_ziliao','xcP_ziliao_c','xcP_tutui','xcP_tutui_c','xcP_luoji','xcP_luoji_c','xcP_dingyi','xcP_dingyi_c','xcP_shuliang','xcP_shuliang_c','xcP_changshi','xcP_changshi_c'].forEach(id => document.getElementById(id).value = '0');
+  renderXingcePapers();
+  renderXingcePaperChart();
+  showToast('套卷已保存 📋');
+}
+
+function renderXingcePapers() {
+  const papers = lsGet('xc_papers', []);
+  const sorted = [...papers].sort((a,b) => b.date.localeCompare(a.date));
+  let html = '';
+  sorted.forEach(p => {
+    const idx = papers.indexOf(p);
+    const totalQ = p.subjects.reduce((s,sub) => s + sub.total, 0);
+    const totalC = p.subjects.reduce((s,sub) => s + sub.correct, 0);
+    const rate = totalQ > 0 ? (totalC / totalQ * 100).toFixed(1) : '0.0';
+    let subRates = p.subjects.map(s => `<span class="pink-badge">${s.name}:${s.correct}/${s.total}</span>`).join(' ');
+    html += `<div class="history-item" style="flex-direction:column;align-items:flex-start;">
+      <div style="width:100%;display:flex;justify-content:space-between;">
+        <strong>${p.source}</strong>
+        <button class="delete-btn" onclick="deleteXingcePaper(${idx})">✕</button>
+      </div>
+      <div style="font-size:11px;color:var(--text-light);">${p.date} · 用时${p.minutes}分 · 正确率${rate}%</div>
+      <div style="margin:4px 0;">${subRates}</div>
+      ${p.score ? `<div>总分: ${p.score}</div>` : ''}
+      ${p.beat ? `<div>击败率: ${p.beat}%</div>` : ''}
+      ${p.notes ? `<div style="font-size:11px;white-space:pre-wrap;">📝 ${p.notes}</div>` : ''}
+    </div>`;
+  });
+  document.getElementById('xcPaperList').innerHTML = html || '<div style="color:var(--text-light);text-align:center;padding:12px;">暂无套卷</div>';
+}
+
+function deleteXingcePaper(i) {
+  const papers = lsGet('xc_papers', []);
+  papers.splice(i, 1);
+  lsSet('xc_papers', papers);
+  renderXingcePapers();
+  renderXingcePaperChart();
+}
+
+function renderXingcePaperChart() {
+  const papers = lsGet('xc_papers', []);
+  const sorted = [...papers].sort((a,b) => a.date.localeCompare(b.date));
+  const labels = sorted.map(p => p.date);
+  const data = sorted.map(p => {
+    const t = p.subjects.reduce((s,sub) => s + sub.total, 0);
+    const c = p.subjects.reduce((s,sub) => s + sub.correct, 0);
+    return t > 0 ? c / t * 100 : 0;
+  });
+  drawLineChart('xcPaperChart', labels, data, '正确率(%)', '#e0315c');
+}
+
+// ====== Shenlun ======
+function switchShenlunSub(sub) {
+  document.querySelectorAll('#shenlunSubTabs .sub-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.querySelectorAll('.shenlun-sec').forEach(s => s.style.display = 'none');
+  document.getElementById('shenlun-' + sub).style.display = '';
+  if (sub === 'stats') renderShenlunCharts();
+  if (sub === 'errors') renderShenlunErrorChart();
+  if (sub === 'checkin') renderShenlunCheckinChart();
+  if (sub === 'papers') renderShenlunPaperChart();
+}
+
+function addShenlunRecord() {
+  const date = document.getElementById('slDate').value;
+  const subject = document.getElementById('slSubject').value;
+  const total = parseInt(document.getElementById('slTotal').value) || 0;
+  const correct = parseInt(document.getElementById('slCorrect').value) || 0;
+  const minutes = parseInt(document.getElementById('slMinutes').value) || 0;
+  if (!date) { showToast('请选择日期'); return; }
+  const records = lsGet('sl_records', []);
+  records.push({date, subject, total, correct, minutes});
+  lsSet('sl_records', records);
+  document.getElementById('slTotal').value = '';
+  document.getElementById('slCorrect').value = '';
+  document.getElementById('slMinutes').value = '';
+  renderShenlunRecords();
+  renderShenlunCharts();
+  showToast('记录成功 📝');
+}
+
+function renderShenlunRecords() {
+  const records = lsGet('sl_records', []);
+  const sorted = [...records].sort((a,b) => b.date.localeCompare(a.date));
+  let html = '';
+  sorted.forEach(r => {
+    const idx = records.indexOf(r);
+    const rate = r.total > 0 ? (r.correct / r.total * 100).toFixed(1) + '%' : '—';
+    html += `<tr><td>${r.date}</td><td>${r.subject}</td><td>${r.total}</td><td>${r.correct}</td><td>${rate}</td><td>${r.minutes}</td><td><button class="delete-btn" onclick="deleteShenlunRecord(${idx})">✕</button></td></tr>`;
+  });
+  document.querySelector('#slRecordTable tbody').innerHTML = html || '<tr><td colspan="7" style="color:var(--text-light);">暂无记录</td></tr>';
+}
+
+function deleteShenlunRecord(i) {
+  const records = lsGet('sl_records', []);
+  records.splice(i, 1);
+  lsSet('sl_records', records);
+  renderShenlunRecords();
+  renderShenlunCharts();
+}
+
+function setShenlunRange(range, el) {
+  el.parentElement.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  slRange = range;
+  renderShenlunCharts();
+}
+
+function renderShenlunCharts() {
+  const records = lsGet('sl_records', []);
+  const grouped = groupByRange(records, slRange);
+  const labels = Object.keys(grouped).sort();
+  const countData = labels.map(l => grouped[l].reduce((s,r) => s + r.total, 0));
+  const rateData = labels.map(l => {
+    const t = grouped[l].reduce((s,r) => s + r.total, 0);
+    const c = grouped[l].reduce((s,r) => s + r.correct, 0);
+    return t > 0 ? c / t * 100 : 0;
+  });
+  const timeData = labels.map(l => grouped[l].reduce((s,r) => s + r.minutes, 0));
+  drawLineChart('slChartCount', labels, countData, '做题数', '#ff7a9c');
+  drawLineChart('slChartRate', labels, rateData, '正确率(%)', '#e0315c');
+  drawLineChart('slChartTime', labels, timeData, '用时(分)', '#ffa0b8');
+}
+
+function renderShenlunPlans() {
+  const plans = lsGet('sl_plans', []);
+  let html = '';
+  plans.forEach((p, i) => {
+    html += `<div class="todo-item ${p.done ? 'done' : ''}">
+      <div class="checkbox ${p.done ? 'checked' : ''}" onclick="toggleSubPlan('sl_plans',${i})"></div>
+      <span class="todo-text">${p.text}</span>
+      <button class="delete-btn" onclick="deleteSubPlan('sl_plans',${i})">✕</button>
+    </div>`;
+  });
+  document.getElementById('slPlanList').innerHTML = html || '<div style="color:var(--text-light);text-align:center;padding:12px;">暂无计划</div>';
+}
+
+function renderShenlunErrors() {
+  const errors = lsGet('sl_errors', []);
+  const sorted = [...errors].reverse();
+  let html = '';
+  sorted.forEach(e => {
+    const idx = errors.indexOf(e);
+    html += `<div class="history-item">
+      <div><span class="pink-badge">${e.subject}</span> ${e.content}<br><span class="date">${e.date}</span></div>
+      <button class="delete-btn" onclick="deleteError('sl_errors',${idx},renderShenlunErrors,renderShenlunErrorChart)">✕</button>
+    </div>`;
+  });
+  document.getElementById('slErrorList').innerHTML = html || '<div style="color:var(--text-light);text-align:center;padding:12px;">暂无错题</div>';
+}
+
+function setShenlunErrorRange(range, el) {
+  el.parentElement.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  slErrorRange = range;
+  renderShenlunErrorChart();
+}
+
+function renderShenlunErrorChart() {
+  const errors = lsGet('sl_errors', []);
+  const grouped = groupByRange(errors, slErrorRange);
+  const labels = Object.keys(grouped).sort();
+  const data = labels.map(l => grouped[l].length);
+  drawLineChart('slErrorChart', labels, data, '错题数', '#ff6b6b');
+}
+
+function renderShenlunCheckins() {
+  const checkins = lsGet('sl_checkins', []);
+  const sorted = [...checkins].sort((a,b) => b.date.localeCompare(a.date));
+  let html = '';
+  sorted.forEach(c => {
+    const idx = checkins.indexOf(c);
+    html += `<div class="history-item">
+      <div>⏱️ ${c.minutes}分钟<br><span class="date">${c.date}</span></div>
+      <button class="delete-btn" onclick="deleteCheckin('sl_checkins',${idx},renderShenlunCheckins,renderShenlunCheckinChart)">✕</button>
+    </div>`;
+  });
+  document.getElementById('slCheckinList').innerHTML = html || '<div style="color:var(--text-light);text-align:center;padding:12px;">暂无打卡</div>';
+}
+
+function setShenlunCheckinRange(range, el) {
+  el.parentElement.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  slCheckinRange = range;
+  renderShenlunCheckinChart();
+}
+
+function renderShenlunCheckinChart() {
+  const checkins = lsGet('sl_checkins', []);
+  const grouped = groupByRange(checkins, slCheckinRange);
+  const labels = Object.keys(grouped).sort();
+  const data = labels.map(l => grouped[l].reduce((s,c) => s + c.minutes, 0));
+  drawLineChart('slCheckinChart', labels, data, '学习时长(分)', '#ff7a9c');
+}
+
+function addShenlunPaper() {
+  const date = document.getElementById('slPaperDate').value;
+  const source = document.getElementById('slPaperSource').value.trim();
+  if (!date || !source) { showToast('请填写日期和来源'); return; }
+  const subjects = [
+    {name:'归纳概括', total: parseInt(document.getElementById('slP_guina').value)||0, correct: parseInt(document.getElementById('slP_guina_c').value)||0},
+    {name:'综合分析', total: parseInt(document.getElementById('slP_zonghe').value)||0, correct: parseInt(document.getElementById('slP_zonghe_c').value)||0},
+    {name:'对策建议', total: parseInt(document.getElementById('slP_duice').value)||0, correct: parseInt(document.getElementById('slP_duice_c').value)||0},
+    {name:'公文写作', total: parseInt(document.getElementById('slP_gongwen').value)||0, correct: parseInt(document.getElementById('slP_gongwen_c').value)||0},
+    {name:'大作文', total: parseInt(document.getElementById('slP_dazuowen').value)||0, correct: parseInt(document.getElementById('slP_dazuowen_c').value)||0}
+  ];
+  const minutes = parseInt(document.getElementById('slPaperMinutes').value) || 0;
+  const score = parseFloat(document.getElementById('slPaperScore').value) || null;
+  const beat = parseFloat(document.getElementById('slPaperBeat').value) || null;
+  const notes = document.getElementById('slPaperNotes').value.trim();
+  const papers = lsGet('sl_papers', []);
+  papers.push({date, source, subjects, minutes, score, beat, notes});
+  lsSet('sl_papers', papers);
+  ['slPaperSource','slPaperMinutes','slPaperScore','slPaperBeat','slPaperNotes'].forEach(id => document.getElementById(id).value = '');
+  ['slP_guina','slP_guina_c','slP_zonghe','slP_zonghe_c','slP_duice','slP_duice_c','slP_gongwen','slP_gongwen_c','slP_dazuowen','slP_dazuowen_c'].forEach(id => document.getElementById(id).value = '0');
+  renderShenlunPapers();
+  renderShenlunPaperChart();
+  showToast('套卷已保存 📋');
+}
+
+function renderShenlunPapers() {
+  const papers = lsGet('sl_papers', []);
+  const sorted = [...papers].sort((a,b) => b.date.localeCompare(a.date));
+  let html = '';
+  sorted.forEach(p => {
+    const idx = papers.indexOf(p);
+    const totalQ = p.subjects.reduce((s,sub) => s + sub.total, 0);
+    const totalC = p.subjects.reduce((s,sub) => s + sub.correct, 0);
+    const rate = totalQ > 0 ? (totalC / totalQ * 100).toFixed(1) : '0.0';
+    let subRates = p.subjects.map(s => `<span class="pink-badge">${s.name}:${s.correct}/${s.total}</span>`).join(' ');
+    html += `<div class="history-item" style="flex-direction:column;align-items:flex-start;">
+      <div style="width:100%;display:flex;justify-content:space-between;">
+        <strong>${p.source}</strong>
+        <button class="delete-btn" onclick="deleteShenlunPaper(${idx})">✕</button>
+      </div>
+      <div style="font-size:11px;color:var(--text-light);">${p.date} · 用时${p.minutes}分 · 正确率${rate}%</div>
+      <div style="margin:4px 0;">${subRates}</div>
+      ${p.score ? `<div>总分: ${p.score}</div>` : ''}
+      ${p.beat ? `<div>击败率: ${p.beat}%</div>` : ''}
+      ${p.notes ? `<div style="font-size:11px;white-space:pre-wrap;">📝 ${p.notes}</div>` : ''}
+    </div>`;
+  });
+  document.getElementById('slPaperList').innerHTML = html || '<div style="color:var(--text-light);text-align:center;padding:12px;">暂无套卷</div>';
+}
+
+function deleteShenlunPaper(i) {
+  const papers = lsGet('sl_papers', []);
+  papers.splice(i, 1);
+  lsSet('sl_papers', papers);
+  renderShenlunPapers();
+  renderShenlunPaperChart();
+}
+
+function renderShenlunPaperChart() {
+  const papers = lsGet('sl_papers', []);
+  const sorted = [...papers].sort((a,b) => a.date.localeCompare(b.date));
+  const labels = sorted.map(p => p.date);
+  const data = sorted.map(p => {
+    const t = p.subjects.reduce((s,sub) => s + sub.total, 0);
+    const c = p.subjects.reduce((s,sub) => s + sub.correct, 0);
+    return t > 0 ? c / t * 100 : 0;
+  });
+  drawLineChart('slPaperChart', labels, data, '正确率(%)', '#e0315c');
+}
+
+// ====== Group by range ======
+function groupByRange(records, range) {
+  const grouped = {};
+  records.forEach(r => {
+    if (!r.date) return;
+    let key;
+    const d = new Date(r.date);
+    if (range === 'day') {
+      key = r.date;
+    } else if (range === 'week') {
+      const week = getWeekNumber(d);
+      key = d.getFullYear() + '-W' + week;
+    } else {
+      key = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+    }
+    if (!grouped[key]) grouped[key] = [];
+    grouped[key].push(r);
+  });
+  return grouped;
+}
+
+function getWeekNumber(d) {
+  d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const dayNum = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+}
+
+// ====== Canvas Line Chart ======
+function drawLineChart(canvasId, labels, data, label, color) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.offsetWidth || 600;
+  const h = canvas.offsetHeight || 180;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  const pad = {top: 20, right: 16, bottom: 30, left: 40};
+  const cw = w - pad.left - pad.right;
+  const ch = h - pad.top - pad.bottom;
+
+  if (labels.length === 0) {
+    ctx.fillStyle = '#8a6a75';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('暂无数据', w/2, h/2);
+    return;
+  }
+
+  const maxVal = Math.max(...data, 1);
+  const minVal = Math.min(...data, 0);
+  const range = maxVal - minVal || 1;
+  const yMax = maxVal + range * 0.15;
+  const yMin = Math.max(0, minVal - range * 0.15);
+
+  // Y axis labels
+  ctx.fillStyle = '#8a6a75';
+  ctx.font = '10px sans-serif';
+  ctx.textAlign = 'right';
+  for (let i = 0; i <= 4; i++) {
+    const val = yMin + (yMax - yMin) * i / 4;
+    const y = pad.top + ch - (ch * i / 4);
+    ctx.fillText(val.toFixed(0), pad.left - 6, y + 3);
+    // Grid line
+    ctx.strokeStyle = 'rgba(255,192,209,0.3)';
+    ctx.beginPath();
+    ctx.moveTo(pad.left, y);
+    ctx.lineTo(pad.left + cw, y);
+    ctx.stroke();
+  }
+
+  // X axis labels
+  ctx.textAlign = 'center';
+  const maxLabels = Math.min(labels.length, 8);
+  const step = Math.ceil(labels.length / maxLabels);
+  labels.forEach((l, i) => {
+    if (i % step !== 0 && i !== labels.length - 1) return;
+    const x = pad.left + (cw * i / Math.max(labels.length - 1, 1));
+    ctx.fillText(l.substring(5), x, pad.top + ch + 16);
+  });
+
+  // Draw line
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  data.forEach((v, i) => {
+    const x = pad.left + (cw * i / Math.max(data.length - 1, 1));
+    const y = pad.top + ch - (ch * (v - yMin) / (yMax - yMin));
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Fill area
+  ctx.lineTo(pad.left + cw, pad.top + ch);
+  ctx.lineTo(pad.left, pad.top + ch);
+  ctx.closePath();
+  ctx.fillStyle = color + '20';
+  ctx.fill();
+
+  // Draw points
+  data.forEach((v, i) => {
+    const x = pad.left + (cw * i / Math.max(data.length - 1, 1));
+    const y = pad.top + ch - (ch * (v - yMin) / (yMax - yMin));
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(x, y, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  });
+
+  // Label
+  ctx.fillStyle = '#f54e7a';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(label, pad.left, 14);
+}
+
+// ====== Diet ======
+let currentDietDay = 1;
+
+function renderDiet() {
+  currentDietDay = lsGet('diet_current_day', 1);
+  renderDietDay();
+  renderDietStats();
+  renderDietWeightChart();
+  renderDietMeasures();
+}
+
+function renderDietDay() {
+  document.getElementById('dietDayLabel').textContent = 'Day ' + currentDietDay;
+  const plan = PLAN[currentDietDay];
+  if (!plan) return;
+  
+  // Day content
+  const emoji = DAY_EMOJI[currentDietDay] || '🌸';
+  let html = `<div class="${plan.phaseClass}" style="padding-left:12px;">
+    <div style="font-size:24px;">${plan.icon} ${plan.title}</div>
+    <div style="font-size:12px;color:var(--text-light);">${plan.phaseName}</div>
+  </div>`;
+  // Meals
+  html += '<div class="card-subtitle" style="margin-top:10px;">🍽️ 今日食谱</div>';
+  plan.meals.forEach(m => {
+    html += `<div class="meal-item"><span class="meal-label">${m.label}</span> <span class="meal-content">${m.content}</span></div>`;
+  });
+  document.getElementById('dietDayContent').innerHTML = html;
+
+  // Meal checkin
+  const dietData = lsGet('diet_day' + currentDietDay, {});
+  const mealChecks = dietData.meals || {};
+  let mealHtml = '';
+  plan.meals.forEach((m, i) => {
+    const checked = mealChecks[i] ? 'done' : '';
+    mealHtml += `<div class="checkin-card ${checked}" onclick="toggleDietMeal(${i})">
+      <div class="icon">${m.icon}</div><div class="name">${m.label}</div>
+    </div>`;
+  });
+  document.getElementById('dietMealCheck').innerHTML = `<div class="checkin-grid">${mealHtml}</div>`;
+
+  // Exercise checkin
+  const exChecks = dietData.checks || {};
+  let exHtml = '';
+  plan.checks.forEach(c => {
+    const checked = exChecks[c.id] ? 'done' : '';
+    exHtml += `<div class="checkin-card ${checked}" onclick="toggleDietCheck('${c.id}')">
+      <div class="icon">${c.icon}</div><div class="name">${c.text}</div>
+    </div>`;
+  });
+  document.getElementById('dietExerciseCheck').innerHTML = `<div class="checkin-grid">${exHtml}</div>`;
+
+  // Wake time & weight
+  document.getElementById('dietWakeTime').value = dietData.wakeTime || '';
+  document.getElementById('dietWeight').value = dietData.weight || '';
+
+  // Measures
+  const measures = lsGet('diet_measures_day' + currentDietDay, {});
+  ['Thigh','Calf','Waist','Hip','Arm','Chest'].forEach(m => {
+    document.getElementById('diet' + m).value = measures[m.toLowerCase()] || '';
+  });
+}
+
+function changeDietDay(delta) {
+  currentDietDay += delta;
+  if (currentDietDay < 1) currentDietDay = 1;
+  if (currentDietDay > 21) currentDietDay = 21;
+  lsSet('diet_current_day', currentDietDay);
+  renderDietDay();
+}
+
+function toggleDietMeal(i) {
+  const dietData = lsGet('diet_day' + currentDietDay, {});
+  if (!dietData.meals) dietData.meals = {};
+  dietData.meals[i] = !dietData.meals[i];
+  lsSet('diet_day' + currentDietDay, dietData);
+  renderDietDay();
+  renderDietStats();
+  animatePop(event.target.closest('.checkin-card'));
+  showToast(dietData.meals[i] ? '已打卡 ✅' : '已取消');
+}
+
+function toggleDietCheck(id) {
+  const dietData = lsGet('diet_day' + currentDietDay, {});
+  if (!dietData.checks) dietData.checks = {};
+  dietData.checks[id] = !dietData.checks[id];
+  lsSet('diet_day' + currentDietDay, dietData);
+  renderDietDay();
+  renderDietStats();
+  animatePop(event.target.closest('.checkin-card'));
+  showToast(dietData.checks[id] ? '已打卡 ✅' : '已取消');
+}
+
+function saveDietData(key, val) {
+  const dietData = lsGet('diet_day' + currentDietDay, {});
+  dietData[key] = val;
+  lsSet('diet_day' + currentDietDay, dietData);
+  if (key === 'weight') {
+    renderDietWeightChart();
+    renderDietStats();
+  }
+  showToast('已保存 💾');
+}
+
+function saveDietMeasure(key, val) {
+  const measures = lsGet('diet_measures_day' + currentDietDay, {});
+  measures[key] = val;
+  lsSet('diet_measures_day' + currentDietDay, measures);
+  renderDietMeasures();
+  showToast('已保存 💾');
+}
+
+function renderDietStats() {
+  let completedDays = 0;
+  let totalChecks = 0;
+  let totalDone = 0;
+  const weights = [];
+  for (let d = 1; d <= 21; d++) {
+    const dd = lsGet('diet_day' + d, {});
+    const plan = PLAN[d];
+    if (!plan) continue;
+    const checks = dd.checks || {};
+    const dayDone = Object.values(checks).filter(v => v).length;
+    if (dayDone > 0) completedDays++;
+    totalChecks += plan.checks.length;
+    totalDone += dayDone;
+    if (dd.weight) weights.push({day: d, weight: parseFloat(dd.weight)});
+  }
+  const firstW = weights.length > 0 ? weights[0].weight : 0;
+  const lastW = weights.length > 0 ? weights[weights.length - 1].weight : 0;
+  const loss = firstW > 0 ? (firstW - lastW).toFixed(1) : '0.0';
+  
+  // Streak
+  let streak = 0;
+  for (let d = 1; d <= 21; d++) {
+    const dd = lsGet('diet_day' + d, {});
+    const checks = dd.checks || {};
+    if (Object.values(checks).filter(v => v).length > 0) streak++;
+    else break;
+  }
+  
+  const rate = totalChecks > 0 ? (totalDone / totalChecks * 100).toFixed(0) : 0;
+  document.getElementById('dietProgress').style.width = rate + '%';
+  document.getElementById('dietStats').innerHTML = `
+    <div class="stat-box"><div class="stat-val">${completedDays}</div><div class="stat-label">完成天数</div></div>
+    <div class="stat-box"><div class="stat-val">${loss}</div><div class="stat-label">减重(kg)</div></div>
+    <div class="stat-box"><div class="stat-val">${streak}</div><div class="stat-label">连续打卡</div></div>
+    <div class="stat-box"><div class="stat-val">${rate}%</div><div class="stat-label">完成率</div></div>`;
+}
+
+function renderDietWeightChart() {
+  const labels = [];
+  const data = [];
+  for (let d = 1; d <= 21; d++) {
+    const dd = lsGet('diet_day' + d, {});
+    if (dd.weight) {
+      labels.push('Day' + d);
+      data.push(parseFloat(dd.weight));
+    }
+  }
+  drawLineChart('dietWeightChart', labels, data, '体重(kg)', '#ff7a9c');
+}
+
+function renderDietMeasures() {
+  // Find first and current measures
+  let firstMeasures = null;
+  let currentMeasures = null;
+  for (let d = 1; d <= 21; d++) {
+    const m = lsGet('diet_measures_day' + d, {});
+    if (Object.keys(m).length > 0) {
+      if (!firstMeasures) firstMeasures = m;
+      currentMeasures = m;
+    }
+  }
+  if (!firstMeasures || !currentMeasures) {
+    document.getElementById('dietMeasureCard').style.display = 'none';
+    return;
+  }
+  document.getElementById('dietMeasureCard').style.display = '';
+  const items = [
+    {key:'thigh', name:'大腿'},
+    {key:'calf', name:'小腿'},
+    {key:'waist', name:'腰'},
+    {key:'hip', name:'臀'},
+    {key:'arm', name:'手臂'},
+    {key:'chest', name:'胸围'}
+  ];
+  let html = '';
+  items.forEach(it => {
+    const f = parseFloat(firstMeasures[it.key]) || 0;
+    const c = parseFloat(currentMeasures[it.key]) || 0;
+    const diff = c > 0 && f > 0 ? (f - c).toFixed(1) : '—';
+    html += `<tr><td>${it.name}</td><td>${f || '—'}</td><td>${c || '—'}</td><td style="color:${diff > 0 ? 'green' : 'var(--pink-500)'};">${diff !== '—' ? diff : '—'}</td></tr>`;
+  });
+  document.querySelector('#dietMeasureTable tbody').innerHTML = html;
+}
+
+// ====== Calligraphy ======
+function renderCalli() {
+  const callis = lsGet('callis', []);
+  const today = todayStr();
+  document.getElementById('calliDate').value = today;
+  // Stats
+  const days = new Set(callis.map(c => c.date)).size;
+  const totalMin = callis.reduce((s,c) => s + (c.minutes||0), 0);
+  const totalSheets = callis.reduce((s,c) => s + (c.sheets||0), 0);
+  document.getElementById('calliStats').innerHTML = `
+    <div class="stat-box"><div class="stat-val">${days}</div><div class="stat-label">累计天数</div></div>
+    <div class="stat-box"><div class="stat-val">${totalMin}</div><div class="stat-label">累计时长(分)</div></div>
+    <div class="stat-box"><div class="stat-val">${totalSheets}</div><div class="stat-label">累计张数</div></div>`;
+  // Calendar
+  renderCalliCalendar(callis);
+  // History
+  const sorted = [...callis].sort((a,b) => b.date.localeCompare(a.date));
+  let html = '';
+  sorted.forEach(c => {
+    const idx = callis.indexOf(c);
+    html += `<div class="history-item">
+      <div>✍️ ${c.content} · ${c.minutes}分/${c.sheets}张<br><span class="date">${c.date}</span></div>
+      <button class="delete-btn" onclick="deleteCalli(${idx})">✕</button>
+    </div>`;
+  });
+  document.getElementById('calliHistory').innerHTML = html || '<div style="color:var(--text-light);text-align:center;padding:12px;">暂无记录</div>';
+}
+
+function addCalli() {
+  const date = document.getElementById('calliDate').value;
+  const minutes = parseInt(document.getElementById('calliMinutes').value) || 0;
+  const content = document.getElementById('calliContent').value.trim();
+  const sheets = parseInt(document.getElementById('calliSheets').value) || 0;
+  if (!date || !content) { showToast('请填写日期和内容'); return; }
+  const callis = lsGet('callis', []);
+  callis.push({date, minutes, content, sheets});
+  lsSet('callis', callis);
+  document.getElementById('calliMinutes').value = '';
+  document.getElementById('calliContent').value = '';
+  document.getElementById('calliSheets').value = '';
+  renderCalli();
+  showToast('打卡成功 ✍️');
+}
+
+function deleteCalli(i) {
+  const callis = lsGet('callis', []);
+  callis.splice(i, 1);
+  lsSet('callis', callis);
+  renderCalli();
+}
+
+function renderCalliCalendar(callis) {
+  const doneDates = new Set(callis.map(c => c.date));
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const firstDay = new Date(year, month, 1);
+  const lastDay = new Date(year, month + 1, 0);
+  const startWeekday = firstDay.getDay();
+  const daysInMonth = lastDay.getDate();
+  const todayDate = now.getDate();
+  
+  let html = '<div style="text-align:center;font-weight:700;color:var(--pink-600);margin-bottom:8px;">' + year + '年' + (month+1) + '月</div>';
+  html += '<div class="calendar">';
+  ['日','一','二','三','四','五','六'].forEach(d => html += '<div class="cal-header">' + d + '</div>');
+  for (let i = 0; i < startWeekday; i++) html += '<div class="cal-day empty"></div>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = year + '-' + String(month+1).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+    const done = doneDates.has(dateStr);
+    const isToday = d === todayDate;
+    html += `<div class="cal-day ${done ? 'done' : ''} ${isToday ? 'today' : ''}">${d}</div>`;
+  }
+  html += '</div>';
+  document.getElementById('calliCalendar').innerHTML = html;
+}
+
+// ====== Init ======
+function init() {
+  // Default dates
+  const today = todayStr();
+  ['xcDate','slDate','xcCheckinDate','slCheckinDate','xcPaperDate','slPaperDate','calliDate'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = today;
+  });
+  renderHome();
+}
+
+init();
+</script>
+</body>
+</html>
