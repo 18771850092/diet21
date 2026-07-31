@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="减肥打卡">
+<meta name="theme-color" content="#FF6B9D">
+<link rel="manifest" href='data:application/manifest+json,{"name":"21天减肥打卡","short_name":"减肥打卡","start_url":".","display":"standalone","background_color":"#FFF0F5","theme_color":"#FF6B9D","icons":[{"src":"apple-touch-icon.png","sizes":"180x180","type":"image/png"}]}'>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<title>🦢 21天减肥打卡</title>
+<style>
+:root {
+  --pink-50:#FFF0F5; --pink-100:#FFE4EC; --pink-200:#FFC2D9; --pink-300:#FF9EC0;
+  --pink-400:#FF6B9D; --pink-500:#FF4F88; --pink-600:#E63976; --pink-700:#C2185B;
+  --rose:#FFE8F0; --cream:#FFF8FB;
+  --text:#4A2C38; --text-light:#8B6B7A; --text-muted:#B89CA8;
+  --green:#7FC8A9; --green-light:#D4F0E0; --gold:#FFD93D; --orange:#FFB347;
+  --white:#FFFFFF;
+  --shadow-sm:0 2px 8px rgba(255,107,157,0.08);
+  --shadow-md:0 4px 16px rgba(255,107,157,0.12);
+  --shadow-lg:0 8px 28px rgba(255,107,157,0.18);
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;overflow-x:hidden}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+  background:linear-gradient(165deg,#FFF0F5 0%,#FFE4EC 45%,#FFD9E6 100%);
+  color:var(--text);font-size:15px;line-height:1.65;
+  padding-top:calc(var(--safe-top));
+  padding-bottom:calc(80px + var(--safe-bottom));
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ===== Header ===== */
+.header{
+  background:linear-gradient(135deg,#FF8FA3 0%,#FF6B9D 45%,#FF9EC0 100%);
+  color:#fff;
+  padding:16px 18px 14px;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 4px 20px rgba(255,107,157,0.3);
+  border-radius:0 0 24px 24px;
+}
+.header-row{display:flex;align-items:center;justify-content:space-between}
+.header h1{font-size:21px;font-weight:800;letter-spacing:.3px;text-shadow:0 2px 8px rgba(0,0,0,.1)}
+.header .sub{font-size:12px;opacity:.95;margin-top:2px;font-weight:500}
+.day-jump{
+  display:flex;align-items:center;gap:4px;
+  background:rgba(255,255,255,.28);padding:6px 10px;border-radius:18px;
+  font-size:12px;font-weight:700;backdrop-filter:blur(6px);
+}
+.day-jump input{
+  width:34px;background:rgba(255,255,255,.95);border:none;border-radius:8px;
+  text-align:center;font-size:14px;font-weight:800;color:var(--pink-600);padding:3px 0;outline:none;
+}
+.progress-wrap{margin-top:12px}
+.progress-bg{background:rgba(255,255,255,.35);border-radius:12px;height:12px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.08)}
+.progress-bar{
+  height:100%;border-radius:12px;width:0%;
+  background:linear-gradient(90deg,#fff 0%,#FFE082 50%,#FFD93D 100%);
+  transition:width .6s cubic-bezier(.4,0,.2,1);
+  box-shadow:0 0 8px rgba(255,217,61,.5);
+}
+.progress-text{display:flex;justify-content:space-between;font-size:11px;margin-top:5px;opacity:.95;font-weight:600}
+
+/* ===== 日期导航 ===== */
+.day-nav{display:flex;gap:7px;overflow-x:auto;padding:14px 14px 8px;max-width:600px;margin:0 auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.day-nav::-webkit-scrollbar{display:none}
+.day-chip{
+  flex-shrink:0;width:52px;height:62px;border-radius:16px;
+  background:var(--white);border:2px solid var(--pink-100);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:10px;color:var(--text-light);cursor:pointer;transition:all .25s;
+  position:relative;box-shadow:var(--shadow-sm);
+}
+.day-chip .d-emoji{font-size:19px;margin-bottom:1px}
+.day-chip .d-num{font-size:14px;font-weight:800;color:var(--text)}
+.day-chip.active{background:linear-gradient(135deg,var(--pink-400),var(--pink-500));border-color:var(--pink-500);color:#fff;transform:translateY(-3px);box-shadow:0 6px 16px rgba(255,107,157,.4)}
+.day-chip.active .d-num{color:#fff}
+.day-chip.done{border-color:var(--green);background:linear-gradient(135deg,#fff,var(--green-light))}
+.day-chip.done::after{content:'✓';position:absolute;top:-4px;right:-4px;width:18px;height:18px;background:var(--green);color:#fff;border-radius:50%;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.day-chip.active.done{background:linear-gradient(135deg,var(--pink-400),var(--pink-500));border-color:var(--pink-500)}
+.day-chip.active.done::after{background:var(--gold)}
+
+/* ===== 主内容 ===== */
+.main{padding:4px 14px 20px;max-width:600px;margin:0 auto}
+.page{display:none;animation:fadeIn .3s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.phase-tag{display:inline-flex;align-items:center;gap:4px;padding:5px 14px;border-radius:14px;font-size:12px;font-weight:700;margin-bottom:12px;box-shadow:var(--shadow-sm)}
+.phase-1{background:linear-gradient(135deg,#E3F2FD,#BBDEFB);color:#1565C0}
+.phase-2{background:linear-gradient(135deg,#E8F5E9,#C8E6C9);color:#2E7D32}
+.phase-3{background:linear-gradient(135deg,#FFF3E0,#FFE0B2);color:#E65100}
+.phase-4{background:linear-gradient(135deg,var(--pink-100),var(--pink-200));color:var(--pink-700)}
+
+.card{background:var(--white);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow-md);border:1.5px solid var(--pink-100)}
+.card-title{font-size:17px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.card-sub{font-size:12px;color:var(--text-muted);margin-bottom:14px;font-weight:500}
+
+/* 食谱 */
+.meal-row{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px dashed var(--pink-100)}
+.meal-row:last-child{border-bottom:none;padding-bottom:0}
+.meal-row:first-child{padding-top:4px}
+.meal-emoji{font-size:26px;flex-shrink:0;width:32px;text-align:center}
+.meal-info{flex:1}
+.meal-label{font-size:11px;color:var(--pink-500);font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+.meal-content{font-size:14px;color:var(--text);margin-top:1px}
+
+/* 打卡项 */
+.check-item{
+  display:flex;align-items:center;gap:12px;padding:13px 14px;
+  background:linear-gradient(135deg,var(--cream),var(--pink-50));
+  border-radius:14px;margin-bottom:9px;cursor:pointer;transition:all .2s;
+  border:2px solid transparent;user-select:none;
+}
+.check-item:active{transform:scale(.97)}
+.check-item.checked{background:linear-gradient(135deg,var(--green-light),#E8F8F0);border-color:var(--green)}
+.check-box{
+  width:26px;height:26px;border-radius:9px;border:2.5px solid var(--pink-300);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;background:transparent;transition:all .25s;
+}
+.check-item.checked .check-box{background:var(--green);border-color:var(--green);transform:rotate(360deg)}
+.check-item.checked .check-text{text-decoration:line-through;color:var(--text-muted)}
+.check-text{font-size:14px;flex:1;font-weight:500}
+
+/* 体重输入 */
+.weight-input{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;background:linear-gradient(135deg,var(--pink-50),var(--rose));border-radius:14px;border:1.5px solid var(--pink-100)}
+.weight-input label{font-size:13px;font-weight:700;color:var(--text-light);white-space:nowrap}
+.weight-input input{flex:1;padding:8px 12px;border:2px solid var(--pink-200);border-radius:10px;font-size:18px;font-weight:800;color:var(--pink-600);background:var(--white);outline:none;text-align:center;min-width:0}
+.weight-input input:focus{border-color:var(--pink-400)}
+/* 早起+体重输入 */
+.wake-input{display:flex;align-items:center;gap:8px;padding:12px 14px;background:linear-gradient(135deg,var(--pink-50),var(--rose));border-radius:14px;border:1.5px solid var(--pink-100)}
+.wake-input label{font-size:13px;font-weight:700;color:var(--text-light);white-space:nowrap}
+.wake-input input{flex:1;padding:8px 10px;border:2px solid var(--pink-200);border-radius:10px;font-size:16px;font-weight:800;color:var(--pink-600);background:var(--white);outline:none;text-align:center;min-width:0}
+.wake-input input:focus{border-color:var(--pink-400)}
+.wake-input input[type="time"]{-webkit-appearance:none;appearance:none}
+
+/* 维度 */
+.measure-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.measure-item{background:linear-gradient(135deg,var(--cream),var(--pink-50));border-radius:14px;padding:10px 12px;border:1.5px solid var(--pink-100)}
+.measure-item label{font-size:11px;color:var(--text-muted);display:flex;align-items:center;gap:4px;font-weight:600}
+.measure-item input{width:100%;border:none;background:transparent;font-size:17px;font-weight:800;color:var(--text);outline:none;padding:2px 0;min-width:0}
+.measure-item input::placeholder{color:var(--text-muted);font-weight:400}
+
+/* 统计 */
+.stat-box{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.stat-card{background:linear-gradient(135deg,var(--white),var(--cream));border-radius:18px;padding:16px 14px;text-align:center;border:1.5px solid var(--pink-100);box-shadow:var(--shadow-sm)}
+.stat-emoji{font-size:22px}
+.stat-num{font-size:26px;font-weight:900;color:var(--pink-600);line-height:1.1;margin:2px 0}
+.stat-label{font-size:11px;color:var(--text-muted);font-weight:600}
+.chart-wrap{background:var(--white);border-radius:18px;padding:16px;border:1.5px solid var(--pink-100);margin-bottom:14px;box-shadow:var(--shadow-sm)}
+.chart-wrap h3{font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:4px}
+#weightChart{width:100%;height:180px;display:block}
+.overview-item{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-radius:12px;margin-bottom:7px;font-size:14px;background:linear-gradient(135deg,var(--cream),var(--pink-50));border:1px solid var(--pink-100);cursor:pointer;transition:transform .15s}
+.overview-item:active{transform:scale(.98)}
+.overview-item .d-label{font-weight:700}
+.overview-item .d-status{font-size:12px;color:var(--text-muted)}
+.overview-item.complete{background:linear-gradient(135deg,var(--green-light),#E8F8F0);border-color:var(--green)}
+.overview-item.complete .d-status{color:var(--green);font-weight:700}
+
+/* 提示 */
+.tip-box{background:linear-gradient(135deg,#FFF8E1,#FFECB3);border-radius:16px;padding:14px 16px;font-size:13px;color:#7D6358;margin-bottom:14px;line-height:1.8;border-left:4px solid #FFB300}
+.tip-box strong{color:#E65100}
+
+/* 按钮 */
+.btn{display:block;width:100%;padding:14px;background:linear-gradient(135deg,var(--pink-400),var(--pink-500));color:#fff;border:none;border-radius:16px;font-size:16px;font-weight:800;cursor:pointer;margin-top:12px;box-shadow:0 4px 14px rgba(255,107,157,.35);transition:all .2s}
+.btn:active{transform:scale(.97);box-shadow:0 2px 8px rgba(255,107,157,.3)}
+.btn-outline{background:var(--white);color:var(--pink-500);border:2px solid var(--pink-300);box-shadow:none}
+.nav-btns{display:flex;gap:10px;margin-top:6px}
+
+/* Tab */
+.tabs{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:flex;border-top:1.5px solid var(--pink-100);padding:6px 0 calc(6px + var(--safe-bottom));z-index:100}
+.tab{flex:1;text-align:center;padding:6px 0;font-size:11px;color:var(--text-muted);cursor:pointer;transition:color .2s;font-weight:600}
+.tab .tab-icon{font-size:24px;display:block;margin-bottom:2px;transition:transform .2s}
+.tab.active{color:var(--pink-500);font-weight:800}
+.tab.active .tab-icon{transform:scale(1.15) translateY(-1px)}
+
+/* Toast */
+.toast{position:fixed;top:45%;left:50%;transform:translate(-50%,-50%);background:rgba(74,44,56,.92);color:#fff;padding:16px 28px;border-radius:16px;font-size:15px;font-weight:700;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:80%}
+.toast.show{opacity:1}
+
+/* 庆祝 */
+.celebrate{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:9998;overflow:hidden}
+.confetti{position:absolute;width:12px;height:12px;top:-20px;animation:fall 2.8s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+table.cmp{width:100%;font-size:13px;border-collapse:collapse}
+table.cmp td{padding:7px 4px}
+table.cmp tr{border-top:1px solid var(--pink-100)}
+table.cmp th{padding:7px 4px;color:var(--text-muted);font-weight:600;text-align:left}
+
+/* 模态框 */
+.modal-mask{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(74,44,56,.5);backdrop-filter:blur(4px);z-index:9997;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-mask.show{display:flex}
+.modal{background:var(--white);border-radius:20px;padding:24px 20px;max-width:320px;width:100%;text-align:center;box-shadow:var(--shadow-lg)}
+.modal h3{font-size:18px;font-weight:800;margin-bottom:8px}
+.modal p{font-size:14px;color:var(--text-light);margin-bottom:18px;line-height:1.6}
+.modal-btns{display:flex;gap:10px}
+.modal-btns button{flex:1;padding:12px;border-radius:12px;font-size:15px;font-weight:700;border:none;cursor:pointer;transition:transform .15s}
+.modal-btns button:active{transform:scale(.96)}
+.modal-cancel{background:var(--pink-100);color:var(--text-light)}
+.modal-ok{background:linear-gradient(135deg,var(--pink-400),var(--pink-500));color:#fff}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-row">
+    <div>
+      <h1>🦢 21天减肥打卡</h1>
+      <div class="sub">💝 目标减重20斤 · 瘦腿塑形</div>
+    </div>
+    <div class="day-jump"><span>📆Day</span><input type="number" id="dayJumpInput" min="1" max="21" value="1"></div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bg"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="progress-text"><span id="progressLabel">🌸 进度 0%</span><span id="streakLabel">🔥 连续 0 天</span></div>
+  </div>
+</div>
+
+<div class="day-nav" id="dayNav"></div>
+
+<div class="main">
+  <div class="page active" id="page-check"><div id="dayContent"></div></div>
+
+  <div class="page" id="page-stats">
+    <div class="stat-box">
+      <div class="stat-card"><div class="stat-emoji">✅</div><div class="stat-num" id="statDays">0/21</div><div class="stat-label">已完成天数</div></div>
+      <div class="stat-card"><div class="stat-emoji">⚖️</div><div class="stat-num" id="statWeight">--</div><div class="stat-label">累计减重(斤)</div></div>
+      <div class="stat-card"><div class="stat-emoji">🔥</div><div class="stat-num" id="statStreak">0</div><div class="stat-label">连续打卡</div></div>
+      <div class="stat-card"><div class="stat-emoji">📊</div><div class="stat-num" id="statRate">0%</div><div class="stat-label">完成率</div></div>
+    </div>
+    <div class="chart-wrap"><h3>📈 体重变化曲线</h3><canvas id="weightChart"></canvas></div>
+    <div class="card">
+      <div class="card-title">📋 21天总览</div>
+      <div class="card-sub">👇 点击任意一天快速跳转</div>
+      <div id="overviewList"></div>
+    </div>
+  </div>
+
+  <div class="page" id="page-measure">
+    <div class="card">
+      <div class="card-title">📏 身体维度记录</div>
+      <div class="card-sub">💡 建议Day 1/7/14/21测量</div>
+      <div class="measure-grid">
+        <div class="measure-item"><label>🦵 大腿围</label><input type="number" step="0.1" id="m-thigh" placeholder="0.0 cm"></div>
+        <div class="measure-item"><label>🦶 小腿围</label><input type="number" step="0.1" id="m-calf" placeholder="0.0 cm"></div>
+        <div class="measure-item"><label>👙 腰围</label><input type="number" step="0.1" id="m-waist" placeholder="0.0 cm"></div>
+        <div class="measure-item"><label>🍑 臀围</label><input type="number" step="0.1" id="m-hip" placeholder="0.0 cm"></div>
+        <div class="measure-item"><label>💪 手臂围</label><input type="number" step="0.1" id="m-arm" placeholder="0.0 cm"></div>
+        <div class="measure-item"><label>👚 胸围</label><input type="number" step="0.1" id="m-chest" placeholder="0.0 cm"></div>
+      </div>
+      <button class="btn" onclick="saveMeasure()">💾 保存维度数据</button>
+    </div>
+    <div class="card">
+      <div class="card-title">📊 维度对比</div>
+      <div class="card-sub">记录初始值与最新值，自动计算变化</div>
+      <div id="measureCompare" style="font-size:14px;color:var(--text-muted);text-align:center;padding:20px 0;">📝 先保存一次数据吧～</div>
+    </div>
+    <div class="tip-box">
+      <strong>📏 测量小贴士：</strong><br>
+      ① 🌅 晨起空腹测量最准确<br>
+      ② 🦵 大腿围：大腿最粗处水平绕一圈<br>
+      ③ 🦶 小腿围：小腿肚最粗处水平绕一圈<br>
+      ④ 👙 腰围：肚脐上方最细处水平绕一圈<br>
+      ⑤ 🔁 每次测量保持同一姿势、同一时间
+    </div>
+    <button class="btn" onclick="exportData()">📥 导出我的数据</button>
+    <button class="btn btn-outline" onclick="confirmReset()" style="margin-top:8px;">🗑️ 重置所有数据</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchPage('check',this)"><span class="tab-icon">✅</span>打卡</div>
+  <div class="tab" onclick="switchPage('stats',this)"><span class="tab-icon">📊</span>统计</div>
+  <div class="tab" onclick="switchPage('measure',this)"><span class="tab-icon">📏</span>维度</div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="celebrate" id="celebrate"></div>
+<div class="modal-mask" id="modalMask"><div class="modal"><h3 id="modalTitle">确认操作</h3><p id="modalMsg">确定要执行此操作吗？</p><div class="modal-btns"><button class="modal-cancel" onclick="closeModal()">取消</button><button class="modal-ok" id="modalOkBtn">确定</button></div></div></div>
+
+<script>
+// ===== 21天方案数据 =====
+const PLAN={1:{phase:1,phaseName:'🌸 第一阶段·液断',phaseClass:'phase-1',title:'Day 1 · 启动日',icon:'🍵',meals:[{icon:'🍵',label:'🌅 早餐',content:'椰子水 / 美式咖啡'},{icon:'🥛',label:'☀️ 午餐',content:'脱脂牛奶 / 无糖酸奶'},{icon:'🫖',label:'🌙 晚餐',content:'东方树叶 / 茉莉花茶'}],checks:[{id:'water',icon:'💧',text:'饮水 2500ml+'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},2:{phase:1,phaseName:'🌸 第一阶段·液断',phaseClass:'phase-1',title:'Day 2 · 排毒日',icon:'🍵',meals:[{icon:'🍵',label:'🌅 早餐',content:'椰子水 / 美式咖啡'},{icon:'🥛',label:'☀️ 午餐',content:'脱脂牛奶 / 无糖酸奶'},{icon:'🫖',label:'🌙 晚餐',content:'东方树叶 / 茉莉花茶'}],checks:[{id:'water',icon:'💧',text:'饮水 2500ml+'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min（3组×10min）'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},3:{phase:1,phaseName:'🌸 第一阶段·液断',phaseClass:'phase-1',title:'Day 3 · 阶段收官',icon:'🍵',meals:[{icon:'🍵',label:'🌅 早餐',content:'椰子水 / 美式咖啡'},{icon:'🥛',label:'☀️ 午餐',content:'脱脂牛奶 / 无糖酸奶'},{icon:'🫖',label:'🌙 晚餐',content:'东方树叶 / 茉莉花茶'}],checks:[{id:'water',icon:'💧',text:'饮水 2500ml+'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'swan2',icon:'🦢',text:'睡前天鹅颈拉伸 10min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},4:{phase:2,phaseName:'🌿 第二阶段·轻断食',phaseClass:'phase-2',title:'Day 4 · 玉米日',icon:'🌽',meals:[{icon:'🌽',label:'🌞 全天',content:'3 根水果玉米（可换馒头/荞麦面/红薯）'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},5:{phase:2,phaseName:'🌿 第二阶段·轻断食',phaseClass:'phase-2',title:'Day 5 · 水果日',icon:'🍎',meals:[{icon:'🍎',label:'🌞 全天',content:'3 个苹果（可换圣女果/柚子/香蕉/黄瓜）'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},6:{phase:2,phaseName:'🌿 第二阶段·轻断食',phaseClass:'phase-2',title:'Day 6 · 蛋白日',icon:'🥚',meals:[{icon:'🥚',label:'🌞 全天',content:'5 个鸡蛋（或 2蛋+无糖豆浆）'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'swan2',icon:'🦢',text:'睡前天鹅颈拉伸 10min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},7:{phase:2,phaseName:'🌿 第二阶段·轻断食',phaseClass:'phase-2',title:'Day 7 · 蛋白日',icon:'🦐',meals:[{icon:'🦐',label:'🌞 全天',content:'水煮虾每餐10只（可换鸡胸/牛/鱼）'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},8:{phase:2,phaseName:'🌿 第二阶段·轻断食',phaseClass:'phase-2',title:'Day 8 · 蔬菜日',icon:'🥦',meals:[{icon:'🥦',label:'🌞 全天',content:'200g 西兰花（可换黄瓜/菠菜/番茄）'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'swan2',icon:'🦢',text:'睡前天鹅颈拉伸 10min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},9:{phase:3,phaseName:'🧡 第三阶段·三日轻断',phaseClass:'phase-3',title:'Day 9 · 黄瓜鸡蛋版',icon:'🥒',meals:[{icon:'🥚',label:'🌅 早餐',content:'1 根黄瓜 + 1 枚鸡蛋'},{icon:'🥚',label:'☀️ 午餐',content:'1 根黄瓜 + 2 枚鸡蛋'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},10:{phase:3,phaseName:'🧡 第三阶段·三日轻断',phaseClass:'phase-3',title:'Day 10 · 香蕉鸡蛋版',icon:'🍌',meals:[{icon:'🥚',label:'🌅 早餐',content:'1 根香蕉 + 1 枚鸡蛋'},{icon:'🥚',label:'☀️ 午餐',content:'1 根香蕉 + 2 枚鸡蛋'},{icon:'🍌',label:'🌙 晚餐',content:'1 根香蕉'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'swan2',icon:'🦢',text:'睡前天鹅颈拉伸 10min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},11:{phase:3,phaseName:'🧡 第三阶段·三日轻断',phaseClass:'phase-3',title:'Day 11 · 黄瓜鸡蛋版',icon:'🥒',meals:[{icon:'🥚',label:'🌅 早餐',content:'1 根黄瓜 + 1 枚鸡蛋'},{icon:'🥚',label:'☀️ 午餐',content:'1 根黄瓜 + 2 枚鸡蛋'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},12:{phase:4,phaseName:'💝 第四阶段·冲刺巩固',phaseClass:'phase-4',title:'Day 12 · 轻碳日',icon:'🌽',meals:[{icon:'🥚',label:'🌅 早餐',content:'2 枚鸡蛋'},{icon:'🌽',label:'☀️ 午餐',content:'1 根水果玉米'},{icon:'🍌',label:'🌙 晚餐',content:'1 根香蕉'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'swan2',icon:'🦢',text:'睡前天鹅颈拉伸 10min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},13:{phase:4,phaseName:'💝 第四阶段·冲刺巩固',phaseClass:'phase-4',title:'Day 13 · 轻碳日',icon:'🌽',meals:[{icon:'🥚',label:'🌅 早餐',content:'2 枚鸡蛋'},{icon:'🌽',label:'☀️ 午餐',content:'1 根水果玉米'},{icon:'🍌',label:'🌙 晚餐',content:'1 根香蕉'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},14:{phase:4,phaseName:'💝 第四阶段·冲刺巩固',phaseClass:'phase-4',title:'Day 14 · 均衡日',icon:'🥛',meals:[{icon:'🥛',label:'🌅 早餐',content:'无糖豆浆/脱脂奶 + 1 枚鸡蛋'},{icon:'🌽',label:'☀️ 午餐',content:'1 根玉米 + 1 个红薯'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},15:{phase:4,phaseName:'💝 第四阶段·冲刺巩固',phaseClass:'phase-4',title:'Day 15 · 均衡日',icon:'🥛',meals:[{icon:'🥛',label:'🌅 早餐',content:'无糖豆浆/脱脂奶 + 1 枚鸡蛋'},{icon:'🌽',label:'☀️ 午餐',content:'1 根玉米 + 1 个红薯'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},16:{phase:4,phaseName:'💝 第四阶段·冲刺巩固',phaseClass:'phase-4',title:'Day 16 · 均衡日',icon:'🥛',meals:[{icon:'🥛',label:'🌅 早餐',content:'无糖豆浆/脱脂奶 + 1 枚鸡蛋'},{icon:'🌽',label:'☀️ 午餐',content:'1 根玉米 + 1 个红薯'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'swan2',icon:'🦢',text:'睡前天鹅颈拉伸 10min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},17:{phase:4,phaseName:'💝 第四阶段·冲刺巩固',phaseClass:'phase-4',title:'Day 17 · 复食过渡',icon:'🥬',meals:[{icon:'🥚',label:'🌅 早餐',content:'无糖豆浆 + 1 枚鸡蛋'},{icon:'🥬',label:'☀️ 午餐',content:'清炒时蔬（少油少盐）'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},18:{phase:4,phaseName:'💝 第四阶段·冲刺巩固',phaseClass:'phase-4',title:'Day 18 · 复食过渡',icon:'🥬',meals:[{icon:'🥚',label:'🌅 早餐',content:'无糖豆浆 + 1 枚鸡蛋'},{icon:'🥬',label:'☀️ 午餐',content:'清炒时蔬（少油少盐）'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'swan2',icon:'🦢',text:'睡前天鹅颈拉伸 10min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},19:{phase:4,phaseName:'💝 第四阶段·冲刺巩固',phaseClass:'phase-4',title:'Day 19 · 复食过渡',icon:'🥬',meals:[{icon:'🥚',label:'🌅 早餐',content:'无糖豆浆 + 1 枚鸡蛋'},{icon:'🥬',label:'☀️ 午餐',content:'清炒时蔬（少油少盐）'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},20:{phase:4,phaseName:'💝 第四阶段·冲刺巩固',phaseClass:'phase-4',title:'Day 20 · 复食过渡',icon:'🥬',meals:[{icon:'🥚',label:'🌅 早餐',content:'无糖豆浆 + 1 枚鸡蛋'},{icon:'🥬',label:'☀️ 午餐',content:'清炒时蔬（少油少盐）'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'swan2',icon:'🦢',text:'睡前天鹅颈拉伸 10min'},{id:'sleep',icon:'😴',text:'22:30前入睡'}]},21:{phase:4,phaseName:'🎉 第四阶段·完结撒花',phaseClass:'phase-4',title:'Day 21 · 完结撒花 🎉',icon:'🎉',meals:[{icon:'🥚',label:'🌅 早餐',content:'无糖豆浆 + 1 枚鸡蛋'},{icon:'🥬',label:'☀️ 午餐',content:'清炒时蔬（少油少盐）'},{icon:'🥒',label:'🌙 晚餐',content:'1 根黄瓜'}],checks:[{id:'water',icon:'💧',text:'饮水 2500–3000ml'},{id:'swan1',icon:'🦢',text:'天鹅颈操 15min'},{id:'rope',icon:'🦘',text:'跳绳 30min'},{id:'bike',icon:'🚴‍♀️',text:'室内单车 60min'},{id:'leg',icon:'🧘‍♀️',text:'帕梅拉下肢塑形 25min'},{id:'arm',icon:'💪',text:'帕梅拉上肢 15min'},{id:'photo',icon:'📸',text:'拍对比照 / 记录三围'}]}};const DAY_EMOJI={1:'🍵',2:'🍵',3:'🍵',4:'🌽',5:'🍎',6:'🥚',7:'🦐',8:'🥦',9:'🥒',10:'🍌',11:'🥒',12:'🌽',13:'🌽',14:'🥛',15:'🥛',16:'🥛',17:'🥬',18:'🥬',19:'🥬',20:'🥬',21:'🎉'};
+
+// ===== 数据层 =====
+const STORAGE_KEY='diet21_pro_v1';
+let state={currentDay:1,checks:{},weights:{},wakeTimes:{},measures:{},startDate:null,lastVisit:null};
+
+function loadState(){
+  try{const s=localStorage.getItem(STORAGE_KEY);if(s){const p=JSON.parse(s);state={...state,...p};}}catch(e){}
+}
+function saveState(){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){}
+}
+
+// 记录开始日期
+function checkFirstVisit(){
+  if(!state.startDate){
+    state.startDate=new Date().toDateString();
+    saveState();
+  }
+  // 计算当前应该第几天
+  if(state.startDate){
+    const start=new Date(state.startDate);
+    const today=new Date();
+    const diff=Math.floor((today-start)/(1000*60*60*24));
+    const suggestedDay=Math.min(Math.max(diff+1,1),21);
+    // 只在首次访问那天自动设置
+    if(state.lastVisit!==today.toDateString()){
+      state.lastVisit=today.toDateString();
+      // 如果建议的天数比当前大，自动跳转
+      if(suggestedDay>state.currentDay&&suggestedDay<=21){
+        state.currentDay=suggestedDay;
+      }
+      saveState();
+    }
+  }
+}
+
+function isDayComplete(day){
+  const c=state.checks[day];if(!c)return false;
+  const mealsDone=PLAN[day].meals.every((_,idx)=>c['meal_'+idx]);
+  const checksDone=PLAN[day].checks.every(ch=>c[ch.id]);
+  return mealsDone&&checksDone;
+}
+
+// ===== 渲染 =====
+function renderDayNav(){
+  const nav=document.getElementById('dayNav');nav.innerHTML='';
+  for(let i=1;i<=21;i++){
+    const done=isDayComplete(i);
+    const chip=document.createElement('div');
+    chip.className='day-chip'+(i===state.currentDay?' active':'')+(done?' done':'');
+    chip.innerHTML=`<div class="d-emoji">${DAY_EMOJI[i]}</div><div class="d-num">${i}</div>`;
+    chip.onclick=()=>{state.currentDay=i;saveState();renderAll();};
+    nav.appendChild(chip);
+  }
+  const a=nav.querySelector('.day-chip.active');
+  if(a)a.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
+}
+
+function renderDay(){
+  const day=state.currentDay,d=PLAN[day],checks=state.checks[day]||{},weight=state.weights[day]||'',wakeTime=state.wakeTimes&&state.wakeTimes[day]||'';
+  let html=`<div class="phase-tag ${d.phaseClass}">${d.phaseName}</div>`;
+  html+=`<div class="card"><div class="card-title">${d.icon} ${d.title}</div><div class="card-sub">🌸 第 ${day} / 21 天 · 加油鸭！</div>`;
+  // 早起时间 + 体重
+  html+=`<div class="wake-input"><label>⏰ 早起</label><input type="time" value="${wakeTime}" id="wakeInput"><label>⚖️ 体重</label><input type="number" step="0.1" placeholder="斤" value="${weight}" id="weightInput" style="max-width:80px;"></div>`;
+  // 饮食打卡
+  html+=`<div style="margin-top:14px;font-size:13px;font-weight:800;color:var(--pink-500);padding-left:2px;">🍽️ 饮食打卡</div>`;
+  d.meals.forEach((m, idx)=>{
+    const cid=`meal_${idx}`;
+    const checked=checks[cid]?' checked':'';
+    html+=`<div class="check-item${checked}" onclick="toggleCheck(${day},'${cid}')"><div class="check-box">${checks[cid]?'✓':''}</div><div class="check-text">${m.icon} ${m.label} · ${m.content}</div></div>`;
+  });
+  html+=`</div>`;
+  // 运动打卡
+  html+=`<div class="card"><div class="card-title">🏃‍♀️ 运动打卡</div><div class="card-sub">👇 勾选完成的项，全勾即完成当天</div>`;
+  d.checks.forEach(c=>{
+    const ck=checks[c.id]?' checked':'';
+    html+=`<div class="check-item${ck}" onclick="toggleCheck(${day},'${c.id}')"><div class="check-box">${checks[c.id]?'✓':''}</div><div class="check-text">${c.icon} ${c.text}</div></div>`;
+  });
+  const done=d.checks.filter(c=>checks[c.id]).length+d.meals.filter((_,idx)=>checks['meal_'+idx]).length;
+  const total=d.checks.length+d.meals.length;
+  const pct=Math.round(done/total*100);
+  html+=`<div style="text-align:center;margin-top:12px;font-size:13px;color:var(--text-light);">🌟 今日完成 <strong style="color:var(--pink-600);font-size:18px;">${done}/${total}</strong> · ${pct}%</div></div>`;
+  if(weight&&state.weights[1]){
+    const diff=(parseFloat(state.weights[1])-parseFloat(weight)).toFixed(1);
+    if(diff>0)html+=`<div class="tip-box" style="background:linear-gradient(135deg,#E8F5E9,#C8E6C9);border-left-color:var(--green);color:#2E7D32;"><strong>🎉 累计减重 ${diff} 斤！</strong>太棒了，继续冲鸭！🦆</div>`;
+  }
+  html+=`<div class="nav-btns">`;
+  if(day>1)html+=`<button class="btn btn-outline" onclick="goDay(${day-1})" style="flex:1;margin-top:0;">⬅️ 前一天</button>`;
+  if(day<21)html+=`<button class="btn" onclick="goDay(${day+1})" style="flex:1;margin-top:0;">后一天 ➡️</button>`;
+  html+=`</div>`;
+  document.getElementById('dayContent').innerHTML=html;
+  const wi=document.getElementById('weightInput');
+  if(wi)wi.addEventListener('input',()=>{state.weights[day]=wi.value;saveState();updateProgress();});
+  const wki=document.getElementById('wakeInput');
+  if(wki)wki.addEventListener('input',()=>{if(!state.wakeTimes)state.wakeTimes={};state.wakeTimes[day]=wki.value;saveState();});
+}
+
+function toggleCheck(day,id){
+  if(!state.checks[day])state.checks[day]={};
+  state.checks[day][id]=!state.checks[day][id];
+  saveState();renderAll();
+  if(isDayComplete(day)){celebrate();showToast('🎉 太棒了！Day '+day+' 全部完成！');}
+}
+
+function goDay(d){state.currentDay=d;saveState();renderAll();window.scrollTo({top:0,behavior:'smooth'});}
+
+function updateProgress(){
+  let tc=0,dc=0,dd=0;
+  for(let i=1;i<=21;i++){
+    const c=state.checks[i]||{};
+    PLAN[i].checks.forEach(ch=>{tc++;if(c[ch.id])dc++;});
+    PLAN[i].meals.forEach((_,idx)=>{tc++;if(c['meal_'+idx])dc++;});
+    if(isDayComplete(i))dd++;
+  }
+  const pct=tc?Math.round(dc/tc*100):0;
+  document.getElementById('progressBar').style.width=pct+'%';
+  document.getElementById('progressLabel').textContent=`🌸 进度 ${pct}% · ${dd}/21天`;
+  let s=0;for(let i=state.currentDay;i>=1;i--){if(isDayComplete(i))s++;else break;}
+  document.getElementById('streakLabel').textContent=`🔥 连续 ${s} 天`;
+}
+
+function renderStats(){
+  let dd=0;for(let i=1;i<=21;i++)if(isDayComplete(i))dd++;
+  document.getElementById('statDays').textContent=dd+'/21';
+  let s=0;for(let i=21;i>=1;i--){if(isDayComplete(i))s++;else if(i<21)break;}
+  document.getElementById('statStreak').textContent=s;
+  const w1=parseFloat(state.weights[1]);let lw=0;
+  for(let i=21;i>=1;i--)if(state.weights[i]){lw=parseFloat(state.weights[i]);break;}
+  document.getElementById('statWeight').textContent=(w1&&lw)?(w1-lw).toFixed(1):'--';
+  let tc=0,dc=0;for(let i=1;i<=21;i++){
+    PLAN[i].checks.forEach(c=>{tc++;if(state.checks[i]&&state.checks[i][c.id])dc++;});
+    PLAN[i].meals.forEach((_,idx)=>{tc++;if(state.checks[i]&&state.checks[i]['meal_'+idx])dc++;});
+  }
+  document.getElementById('statRate').textContent=tc?Math.round(dc/tc*100)+'%':'0%';
+  let oh='';
+  for(let i=1;i<=21;i++){
+    const done=isDayComplete(i),w=state.weights[i]?state.weights[i]+'斤':'',wk=state.wakeTimes&&state.wakeTimes[i]?state.wakeTimes[i]:'';
+    const t=PLAN[i].title.split('·')[1]||'';
+    oh+=`<div class="overview-item${done?' complete':''}" onclick="goDay(${i});switchPage('check',document.querySelector('.tab'))"><span class="d-label">${DAY_EMOJI[i]} Day ${i} · ${t.trim()}</span><span class="d-status">${done?'✅ 已完成':'⬜ 未完成'} ${w?'· '+w:''} ${wk?'· 🌅'+wk:''}</span></div>`;
+  }
+  document.getElementById('overviewList').innerHTML=oh;
+  drawWeightChart();
+}
+
+function drawWeightChart(){
+  const cv=document.getElementById('weightChart'),ctx=cv.getContext('2d');
+  const dpr=window.devicePixelRatio||1,W=cv.offsetWidth,H=180;
+  cv.width=W*dpr;cv.height=H*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,W,H);
+  const pts=[];for(let i=1;i<=21;i++)if(state.weights[i])pts.push({day:i,w:parseFloat(state.weights[i])});
+  if(pts.length<1){ctx.fillStyle='#B89CA8';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('📝 暂无体重数据，去打卡页记录吧～',W/2,H/2);return;}
+  const pad=34,minW=Math.min(...pts.map(p=>p.w))-2,maxW=Math.max(...pts.map(p=>p.w))+2,range=maxW-minW||1;
+  ctx.strokeStyle='#FFC2D9';ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){const y=pad+(H-pad*2)*i/4;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-pad,y);ctx.stroke();}
+  ctx.beginPath();pts.forEach((p,i)=>{const x=pad+(W-pad*2)*(p.day-1)/20,y=pad+(H-pad*2)*(maxW-p.w)/range;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});
+  ctx.lineTo(pad+(W-pad*2)*(pts[pts.length-1].day-1)/20,H-pad);ctx.lineTo(pad+(W-pad*2)*(pts[0].day-1)/20,H-pad);ctx.closePath();
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(255,107,157,0.25)');g.addColorStop(1,'rgba(255,107,157,0.02)');ctx.fillStyle=g;ctx.fill();
+  ctx.strokeStyle='#FF6B9D';ctx.lineWidth=2.5;ctx.beginPath();pts.forEach((p,i)=>{const x=pad+(W-pad*2)*(p.day-1)/20,y=pad+(H-pad*2)*(maxW-p.w)/range;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();
+  pts.forEach(p=>{const x=pad+(W-pad*2)*(p.day-1)/20,y=pad+(H-pad*2)*(maxW-p.w)/range;ctx.fillStyle='#FF6B9D';ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,2.5,0,Math.PI*2);ctx.fill();});
+  ctx.fillStyle='#8B6B7A';ctx.font='10px sans-serif';ctx.textAlign='left';ctx.fillText(maxW.toFixed(0)+'斤',2,pad+4);ctx.fillText(minW.toFixed(0)+'斤',2,H-pad);
+  ctx.textAlign='center';ctx.fillText('Day 1',pad,H-8);ctx.fillText('Day 21',W-pad,H-8);
+}
+
+function renderMeasure(){
+  const es=state.measures?Object.values(state.measures).filter(m=>m.timestamp):[];
+  const latest=es[es.length-1];
+  if(latest){['thigh','calf','waist','hip','arm','chest'].forEach(k=>{const el=document.getElementById('m-'+k);if(el&&latest[k])el.value=latest[k];});}
+  renderMeasureCompare();
+}
+
+function saveMeasure(){
+  const data={};
+  ['thigh','calf','waist','hip','arm','chest'].forEach(k=>{const v=document.getElementById('m-'+k).value;if(v)data[k]=parseFloat(v);});
+  data.timestamp=Date.now();
+  if(!state.measures)state.measures={};
+  state.measures[data.timestamp]=data;saveState();
+  showToast('✅ 维度数据已保存！');renderMeasureCompare();
+}
+
+function renderMeasureCompare(){
+  const es=state.measures?Object.values(state.measures).filter(m=>m.timestamp).sort((a,b)=>a.timestamp-b.timestamp):[];
+  if(es.length<1)return;
+  if(es.length<2){document.getElementById('measureCompare').innerHTML=`<div style="text-align:center;">📝 已记录 ${es.length} 次数据<br>再保存一次即可看到对比变化</div>`;return;}
+  const f=es[0],l=es[es.length-1],labels={thigh:'🦵 大腿',calf:'🦶 小腿',waist:'👙 腰围',hip:'🍑 臀围',arm:'💪 手臂',chest:'👚 胸围'};
+  let h='<table class="cmp"><tr><th>部位</th><th>初始</th><th>最新</th><th>变化</th></tr>';
+  Object.keys(labels).forEach(k=>{
+    if(f[k]&&l[k]){const d=(l[k]-f[k]).toFixed(1),col=d<0?'var(--green)':(d>0?'var(--pink-600)':'var(--text-muted)'),sign=d<0?'↓ ':(d>0?'↑ +':'→ ');
+    h+=`<tr><td>${labels[k]}</td><td>${f[k]}</td><td>${l[k]}</td><td style="color:${col};font-weight:800;">${sign}${Math.abs(d)}</td></tr>`;}
+  });
+  h+='</table>';document.getElementById('measureCompare').innerHTML=h;
+}
+
+function switchPage(name,tab){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  if(tab)tab.classList.add('active');
+  if(name==='stats')renderStats();
+  if(name==='measure')renderMeasure();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+
+function celebrate(){
+  const colors=['#FF6B9D','#FFD93D','#7FC8A9','#FFAAA5','#FF8E9E','#FFC2D9'];
+  const c=document.getElementById('celebrate');c.innerHTML='';
+  for(let i=0;i<50;i++){const conf=document.createElement('div');conf.className='confetti';conf.style.left=Math.random()*100+'%';conf.style.background=colors[Math.floor(Math.random()*colors.length)];conf.style.animationDelay=Math.random()*0.5+'s';conf.style.borderRadius=Math.random()>0.5?'50%':'3px';c.appendChild(conf);}
+  setTimeout(()=>c.innerHTML='',3200);
+}
+
+// 模态框
+function showModal(title,msg,onOk){
+  document.getElementById('modalTitle').textContent=title;
+  document.getElementById('modalMsg').textContent=msg;
+  document.getElementById('modalMask').classList.add('show');
+  document.getElementById('modalOkBtn').onclick=()=>{closeModal();onOk&&onOk();};
+}
+function closeModal(){document.getElementById('modalMask').classList.remove('show');}
+
+function confirmReset(){
+  showModal('🗑️ 重置数据','确定要重置所有打卡数据吗？此操作不可恢复！',()=>{
+    state={currentDay:1,checks:{},weights:{},wakeTimes:{},measures:{},startDate:null,lastVisit:null};
+    saveState();renderAll();
+    showToast('已重置，重新开始吧！');
+  });
+}
+
+function exportData(){
+  let text='🦢 21天减肥打卡记录\n'+'='.repeat(30)+'\n\n';
+  let td=0,tt=0;
+  for(let i=1;i<=21;i++){
+    const d=PLAN[i],c=state.checks[i]||{},mealDone=d.meals.filter((_,idx)=>c['meal_'+idx]).length;
+    const dn=d.checks.filter(ch=>c[ch.id]).length+mealDone;
+    const dtotal=d.checks.length+d.meals.length;
+    td+=dn;tt+=dtotal;
+    const w=state.weights[i]?` [体重: ${state.weights[i]}斤]`:'';
+    const wk=state.wakeTimes&&state.wakeTimes[i]?` [早起: ${state.wakeTimes[i]}]`:'';
+    text+=`Day ${i} · ${d.title} ${dn}/${dtotal}${w}${wk}\n`;
+    d.meals.forEach((m,idx)=>{text+=`  ${c['meal_'+idx]?'✅':'⬜'} ${m.label} · ${m.content}\n`;});
+    d.checks.forEach(ch=>{text+=`  ${c[ch.id]?'✅':'⬜'} ${ch.text}\n`;});
+    text+='\n';
+  }
+  text+=`\n📊 总计完成: ${td}/${tt}\n`;
+  const w1=parseFloat(state.weights[1]);let lw=0;
+  for(let i=21;i>=1;i--)if(state.weights[i]){lw=parseFloat(state.weights[i]);break;}
+  if(w1&&lw)text+=`🎉 累计减重: ${(w1-lw).toFixed(1)} 斤\n`;
+  text+=`\n📅 导出时间: ${new Date().toLocaleString('zh-CN')}\n`;
+  const blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`21天减肥打卡记录_${new Date().toISOString().slice(0,10)}.txt`;a.click();
+  showToast('📥 记录已导出！');
+}
+
+document.getElementById('dayJumpInput').addEventListener('change',e=>{
+  let v=parseInt(e.target.value);if(v<1)v=1;if(v>21)v=21;e.target.value=v;
+  state.currentDay=v;saveState();renderAll();
+});
+
+// 防止双击缩放
+let lastTouch=0;
+document.addEventListener('touchend',e=>{
+  const now=Date.now();
+  if(now-lastTouch<300)e.preventDefault();
+  lastTouch=now;
+},{passive:false});
+
+function renderAll(){renderDayNav();renderDay();updateProgress();}
+
+// 启动
+loadState();
+checkFirstVisit();
+renderAll();
+</script>
+</body>
+</html>
